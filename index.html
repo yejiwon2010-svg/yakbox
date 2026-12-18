@@ -2,11 +2,13 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>우리 집 약 관리</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="theme-color" content="#2f6bff">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#181d2e" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="약 관리">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,10 +25,10 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
 h1,h2,h3{font-family:"Noto Sans KR",sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.2;margin:0}
-.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
 
 /* 위쪽 고정 바 + 탭 */
-.top{position:sticky;top:0;z-index:5;background:var(--card);box-shadow:0 2px 14px #0000000f;border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:5;background:var(--card);padding-top:env(safe-area-inset-top);box-shadow:0 2px 14px #0000000f;border-bottom:1px solid var(--line)}
 .bar{display:flex;align-items:center;gap:4px 18px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:8px;padding:10px 0 4px;flex:1 1 auto}
 .brand h1{font-size:21px;white-space:nowrap}

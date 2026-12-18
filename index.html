@@ -357,9 +357,6 @@ dialog[open]{animation:up .3s both}
    <div><b>알림 받기</b><span id="pushMsg">버릴 날과 약 먹을 시간을 이 기기로 알려 줘요.</span></div>
    <button type="button" class="pri" id="pushOn">알림 켜기</button>
   </div>
-  <div id="cPhone" style="margin-top:12px">
-   <button type="button" id="cIcs" style="width:100%">휴대폰 달력에도 넣기 (전날·당일 알림)</button>
-  </div>
  </section>
 
  <section id="t-today" hidden style="margin-top:12px">
@@ -1079,7 +1076,6 @@ function renderCal(){
  const list=selOn?inMonth.filter(x=>ymd(x.end)===calSel):[];
  $("cList").innerHTML=!selOn&&E.length?"":list.length?list.map(evCard).join("")
   :`<div class="card empty" style="padding:24px">${E.length?(calSel?"이날 버릴 약은 없어요.":"이번 달에 버릴 약은 없어요."):"아직 달력에 넣은 약이 없어요."}<br><button class="pri" data-go="add" style="margin-top:12px">약 등록하기</button></div>`;
- $("cPhone").hidden=!E.length;
 }
 $("cPrev").addEventListener("click",()=>{calM--;if(calM<0){calM=11;calY--}calSel=null;renderCal()});
 $("cNext").addEventListener("click",()=>{calM++;if(calM>11){calM=0;calY++}calSel=null;renderCal()});
@@ -1103,7 +1099,6 @@ function saveIcs(xs,name){
  const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),5000); toast("받은 파일을 열면 휴대폰 달력에 들어가요");
 }
-$("cIcs").addEventListener("click",()=>saveIcs(ends().filter(x=>x.left>=0),"약-버리는-날.ics"));
 $("cList").addEventListener("click",e=>{const b=e.target.closest("[data-ics]");if(!b)return;const x=ends().find(x=>x.m.id===b.dataset.ics);if(x)saveIcs([x],"약-버리는-날.ics")});
 
 loadDrugs();

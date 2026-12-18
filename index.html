@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>우리 집 약 관리</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#fff8f3,#17161c);--card:light-dark(#ffffff,#22212a);--soft:light-dark(#fff0e8,#2c2a35);
---ink:light-dark(#2b2b33,#f1eef0);--mute:light-dark(#6e6a72,#a9a4ad);--line:light-dark(#f0e4dc,#35323e);
---main:light-dark(#ff7a59,#ff8a6b);--teal:light-dark(#178080,#5cc8c0);
+--bg:light-dark(#f6f8fc,#0f1320);--card:light-dark(#ffffff,#181d2e);--soft:light-dark(#eef3ff,#1f2740);
+--ink:light-dark(#151a2d,#eef1f8);--mute:light-dark(#6b7280,#9aa3b8);--line:light-dark(#e6ebf5,#2a3250);
+--main:light-dark(#2f6bff,#5b8cff);--teal:light-dark(#2456d6,#8fb0ff);--navy:light-dark(#151a2d,#eef1f8);
 --ok:light-dark(#178060,#62d6a5);--warn:light-dark(#b0610a,#ffc061);--bad:light-dark(#d23a33,#ff8a80);
 --okb:light-dark(#e2f6ec,#1c3a2e);--warnb:light-dark(#fff1d9,#3d3018);--badb:light-dark(#ffe6e3,#43201e);
---sh:light-dark(0 6px 20px #e8cfc033,0 0 0 #0000)}
+--sh:light-dark(0 8px 24px #2f6bff14,0 0 0 #0000)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
-h1,h2,h3{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;line-height:1.2;margin:0}
+h1,h2,h3{font-family:"Noto Sans KR",sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.2;margin:0}
 .wrap{max-width:960px;margin:0 auto;padding:0 16px}
 
 /* 위쪽 고정 바 + 탭 */
@@ -50,7 +50,7 @@ section[hidden],[hidden]{display:none!important}
 /* 요약 */
 .sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
 .sum div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:var(--sh)}
-.sum b{display:block;font:400 32px/1.1 "Jua",sans-serif}
+.sum b{display:block;font:800 32px/1.1 "Noto Sans KR",sans-serif}
 .sum span{color:var(--mute);font-size:14px}
 @media(max-width:560px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
@@ -62,7 +62,7 @@ section[hidden],[hidden]{display:none!important}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
 .med{display:flex;flex-direction:column;gap:14px}
 .med .head{display:flex;gap:14px;align-items:center}
-.dday{flex:none;display:grid;place-items:center;width:70px;height:70px;border-radius:20px;background:var(--stb);color:var(--st);font:400 21px/1 "Jua",sans-serif;text-align:center}
+.dday{flex:none;display:grid;place-items:center;width:70px;height:70px;border-radius:20px;background:var(--stb);color:var(--st);font:800 21px/1 "Noto Sans KR",sans-serif;text-align:center}
 .med h3{font-size:22px}
 .kind{display:inline-block;font-size:13px;color:var(--teal);background:light-dark(#e4f4f3,#1d3433);border-radius:999px;padding:1px 10px;margin-top:4px}
 .until{background:var(--soft);border-radius:14px;padding:10px 14px}
@@ -111,7 +111,7 @@ th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line)}
 th{color:var(--mute);font-weight:500;font-size:14px}
 tr.pick td{background:var(--soft);color:var(--main);font-weight:700}
 .result{margin-top:18px;padding:18px 20px;border-radius:18px;background:var(--main);color:#fff}
-.result b{font:400 34px/1.2 "Jua",sans-serif;display:block}
+.result b{font:800 34px/1.2 "Noto Sans KR",sans-serif;display:block}
 .result small{opacity:.9;font-size:14px}
 .result button{background:#fff;color:var(--main);border:0;font-weight:700;margin-top:12px}
 .wait{margin-top:18px;padding:16px 20px;border-radius:18px;background:var(--soft);color:var(--mute)}
@@ -172,7 +172,7 @@ tr.pick td{background:var(--soft);color:var(--main);font-weight:700}
 .drug .src{font-size:13px;color:var(--mute);margin:0}
 
 .calc{margin-top:16px;border-radius:16px;padding:14px 16px;background:var(--stb,var(--soft));color:var(--ink);display:grid;gap:6px}
-.calc b{font:400 22px/1.25 "Jua",sans-serif;color:var(--st,var(--ink))}
+.calc b{font:800 22px/1.25 "Noto Sans KR",sans-serif;color:var(--st,var(--ink))}
 .calc span{font-size:15px;color:var(--mute)}
 .calc p{margin:0;font-size:15px}
 .look{margin-top:16px;border:1.5px solid var(--teal);border-radius:16px;padding:14px 16px;display:grid;gap:8px}
@@ -181,7 +181,7 @@ tr.pick td{background:var(--soft);color:var(--main);font-weight:700}
 .look .src{font-size:13px;color:var(--mute)}
 .look .src a{color:var(--teal);word-break:break-all}
 .look .acts{margin-top:4px}
-.look .big{font:400 24px/1.25 "Jua",sans-serif;color:var(--main)}
+.look .big{font:800 24px/1.25 "Noto Sans KR",sans-serif;color:var(--main)}
 .look details summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
 .look details p{margin-top:6px}
 .calhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
@@ -210,7 +210,7 @@ tr.pick td{background:var(--soft);color:var(--main);font-weight:700}
 .done.pre #qReg{margin-top:6px;width:100%;min-height:54px;font-size:18px}
 .done .ok{color:var(--ok);font-weight:700}
 .done h3{font-size:24px}
-.done .big{font:400 28px/1.2 "Jua",sans-serif;color:var(--main)}
+.done .big{font:800 28px/1.2 "Noto Sans KR",sans-serif;color:var(--main)}
 .done details summary{cursor:pointer;color:var(--mute);font-size:15px;min-height:36px}
 .done details p{margin:6px 0 0;font-size:15px;white-space:pre-line}
 .loading{color:var(--mute)}
@@ -225,6 +225,37 @@ dialog::backdrop{background:#0007}
 .toast.on{opacity:1}
 @media(max-width:600px){table{font-size:14px}.title{font-size:25px}.brand h1{font-size:20px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== 웹사이트 스타일 ===== */
+.top{box-shadow:none;border-bottom:1px solid var(--line)}
+.logo{border-radius:50%;background:var(--main)}
+.brand h1{color:var(--main);font-size:19px;font-weight:900}
+.save{order:1}.tabs{order:2}
+@media(min-width:900px){.tabs{order:1}.save{order:2}}
+@media(max-width:640px){.hero::before{display:none}}
+.save.out{background:var(--main);color:#fff;border-radius:8px;padding:6px 14px;font-weight:700;font-size:14px}
+.save.out i{display:none}
+.tabs button{font-weight:500;color:var(--mute)}
+.tabs button[aria-selected=true]{color:var(--main);font-weight:700}
+@media(min-width:900px){.tabs{justify-content:flex-end;margin-right:8px}}
+.card{border-radius:16px;box-shadow:var(--sh)}
+button{border-radius:10px}
+button.pri{box-shadow:0 6px 16px #2f6bff33}
+.sbox input{border-radius:12px}.sbox button{border-radius:12px}
+.title{font-size:30px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center;position:relative;
+ background:var(--card);border-radius:20px;padding:28px 28px 24px;margin-bottom:20px;box-shadow:var(--sh);overflow:hidden}
+.hero::before,.hero::after{content:"";position:absolute;width:64px;height:48px;background:radial-gradient(var(--main) 1.6px,transparent 1.8px) 0 0/12px 12px;opacity:.5}
+.hero::before{left:10px;bottom:10px}.hero::after{right:12px;top:12px}
+.hero h2{font-size:clamp(30px,5vw,46px);line-height:1.1;font-weight:900;color:var(--navy)}
+.hero h2 b{color:var(--main);font-weight:900}
+.hero p{color:var(--mute);margin:10px 0 18px;font-size:16px}
+.hero .acts{gap:10px}
+.hero .acts button{min-height:48px;padding:10px 20px}
+.hero svg{width:100%;height:auto;max-height:260px}
+@media(max-width:640px){.hero{grid-template-columns:1fr;padding:22px 18px}.hero svg{order:-1;max-height:180px}}
+.dday{border-radius:14px}
+.kind{background:var(--soft)!important;color:var(--main)!important}
 </style>
 </head>
 <body>
@@ -242,6 +273,32 @@ dialog::backdrop{background:#0007}
 
 <main class="wrap">
  <section id="t-cal">
+  <div class="hero">
+   <div>
+    <h2>우리 집 약,<br><b>버릴 날</b>까지 챙겨요</h2>
+    <p>약 이름만 쓰면 식약처 정보로 사용기간을 찾아 버리는 날을 달력에 넣어 줘요.</p>
+    <div class="acts"><button class="pri" type="button" data-go="add">약 등록하기</button><button type="button" data-go="find">약 정보 검색</button></div>
+   </div>
+   <svg viewBox="0 0 360 260" role="img" aria-label="달력과 약병, 알약 그림">
+    <ellipse cx="190" cy="238" rx="160" ry="12" fill="var(--soft)"/>
+    <rect x="70" y="30" width="190" height="170" rx="14" fill="var(--card)" stroke="var(--line)" stroke-width="3"/>
+    <rect x="70" y="30" width="190" height="40" rx="14" fill="var(--main)"/><rect x="70" y="56" width="190" height="14" fill="var(--main)"/>
+    <rect x="100" y="18" width="10" height="26" rx="5" fill="var(--navy)"/><rect x="220" y="18" width="10" height="26" rx="5" fill="var(--navy)"/>
+    <g fill="var(--soft)"><rect x="88" y="86" width="26" height="22" rx="5"/><rect x="122" y="86" width="26" height="22" rx="5"/><rect x="156" y="86" width="26" height="22" rx="5"/><rect x="190" y="86" width="26" height="22" rx="5"/><rect x="224" y="86" width="26" height="22" rx="5"/>
+     <rect x="88" y="116" width="26" height="22" rx="5"/><rect x="122" y="116" width="26" height="22" rx="5"/><rect x="190" y="116" width="26" height="22" rx="5"/><rect x="224" y="116" width="26" height="22" rx="5"/>
+     <rect x="88" y="146" width="26" height="22" rx="5"/><rect x="122" y="146" width="26" height="22" rx="5"/><rect x="156" y="146" width="26" height="22" rx="5"/><rect x="190" y="146" width="26" height="22" rx="5"/></g>
+    <rect x="156" y="116" width="26" height="22" rx="5" fill="var(--main)"/><path d="M162 127l5 5 9-10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="22" y="70" width="70" height="26" rx="13" fill="var(--card)" stroke="var(--line)" stroke-width="2"/><circle cx="38" cy="83" r="6" fill="var(--main)"/><rect x="50" y="80" width="32" height="6" rx="3" fill="var(--line)"/>
+    <rect x="258" y="150" width="58" height="80" rx="10" fill="var(--main)"/><rect x="252" y="134" width="70" height="22" rx="6" fill="var(--navy)"/>
+    <rect x="266" y="172" width="42" height="34" rx="5" fill="#fff"/><path d="M287 179v20M277 189h20" stroke="var(--main)" stroke-width="5" stroke-linecap="round"/>
+    <g transform="rotate(-30 130 222)"><rect x="104" y="212" width="52" height="20" rx="10" fill="var(--main)"/><rect x="130" y="212" width="26" height="20" rx="10" fill="var(--teal)" opacity=".45"/><rect x="128" y="212" width="6" height="20" fill="var(--main)"/></g>
+    <circle cx="178" cy="226" r="10" fill="#fff" stroke="var(--main)" stroke-width="3"/><path d="M171 226h14" stroke="var(--main)" stroke-width="2.5"/>
+    <path d="M40 232c0-30 4-52 16-70" stroke="var(--navy)" stroke-width="3" fill="none"/>
+    <path d="M56 162c-18-4-28 6-30 18 14 2 26-4 30-18z M48 190c16-12 30-10 36 0-12 8-26 8-36 0z M44 210c-16-6-26 2-30 12 14 4 24 0 30-12z M58 150c4-18 16-24 26-22-2 14-12 22-26 22z" fill="var(--main)"/>
+    <rect x="28" y="222" width="28" height="22" rx="4" fill="var(--navy)"/>
+    <circle cx="300" cy="60" r="20" fill="var(--soft)"/><path d="M300 48v12l8 6" stroke="var(--main)" stroke-width="4" fill="none" stroke-linecap="round"/>
+   </svg>
+  </div>
   <div id="alerts"></div>
   <div class="card">
    <div class="calhead"><button type="button" id="cPrev" aria-label="이전 달">‹</button><h3 id="cTitle"></h3><button type="button" id="cNext" aria-label="다음 달">›</button></div>
@@ -478,7 +535,7 @@ const disposeOf=t=>DISPOSE[t]||DISPOSE.etc;
 let meds=[], editId=null, store=null, cur="cal", calY=new Date().getFullYear(), calM=new Date().getMonth(), calSel=null;
 
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2200)}
-function setStatus(t,on){$("status").className="save"+(on?" on":"");$("status").lastElementChild.textContent=t}
+function setStatus(t,on){$("status").className="save"+(on?" on":"")+(/로그인/.test(t)?" out":"");$("status").lastElementChild.textContent=t}
 
 /* ---------- 저장소: 계정에 저장(db), 안 되면 이 브라우저에 저장 ---------- */
 const LKEY="medbox-v1";
@@ -505,7 +562,7 @@ async function connect(){
  catch(e){store=null;setStatus("이 기기에만 저장",false);return}
  firebase.auth().onAuthStateChanged(u=>{
   me=u; unsub?.(); unsub=null;
-  if(!u){store=null;meds=local.load();render();setStatus("로그인하기",false);
+  if(!u){store=null;meds=local.load();render();setStatus("로그인",false);
    let guest=false;try{guest=localStorage.getItem("medbox-guest")==="1"}catch(e){}
    if(!guest)openAuth();return}
   const col=fdb.collection("users").doc(u.uid).collection("meds");

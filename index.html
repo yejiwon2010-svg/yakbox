@@ -206,6 +206,8 @@ tr.pick td{background:var(--soft);color:var(--main);font-weight:700}
 #manual{margin-top:22px}
 #manual>summary{cursor:pointer;color:var(--mute);font-weight:500;min-height:44px;display:flex;align-items:center}
 .done{display:grid;gap:8px;border:2px solid var(--ok);background:var(--card)}
+.done.pre{border-color:var(--main)}
+.done.pre #qReg{margin-top:6px;width:100%;min-height:54px;font-size:18px}
 .done .ok{color:var(--ok);font-weight:700}
 .done h3{font-size:24px}
 .done .big{font:400 28px/1.2 "Jua",sans-serif;color:var(--main)}
@@ -260,8 +262,8 @@ dialog::backdrop{background:#0007}
  <section id="t-add" hidden>
   <h2 class="title" id="formTitle">약 등록</h2>
   <div id="quick">
-   <p class="sub">약 이름만 쓰면 돼요. 사용기간을 찾아서 버리는 날을 계산하고 달력에 넣어 줘요.</p>
-   <form class="sbox" id="qForm"><input id="qName" type="search" placeholder="예: 타이레놀정500밀리그람" autocomplete="off" aria-label="약 이름"><button class="pri" type="submit" id="qGo">등록</button></form>
+   <p class="sub">약 이름을 쓰고 찾기를 누르면 버리는 날을 계산해 보여줘요. 맞으면 아래 등록하기를 눌러요.</p>
+   <form class="sbox" id="qForm"><input id="qName" type="search" placeholder="예: 타이레놀정500밀리그람" autocomplete="off" aria-label="약 이름"><button class="pri" type="submit" id="qGo">찾기</button></form>
    <div id="qOut"></div>
   </div>
   <details id="manual"><summary>직접 자세히 입력하기</summary>
@@ -1003,8 +1005,22 @@ function registerInfo(info){
  const m={id:"m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:info.name,type:t,days,exp:"",opened:days?td:"",
   ...(term?{term,estFrom:td}:{}),dose:[info.once,info.perDay].filter(Boolean).join(", "),how:[info.when,info.avoid?.length&&("같이 먹으면 안 돼요: "+info.avoid.join(", ")),info.validTerm&&("허가 사용기간: "+info.validTerm)].filter(Boolean).join("\n"),
   who:"",times:[],taken:{},created:Date.now()};
- put(m); lastReg=m.id; showDone(m,info);
+ pending={m,info}; showPreview();
  if(cur!=="add")tab("add");
+}
+// 등록 전에 먼저 보여주고, 아래 "등록하기"를 눌러야 저장해요
+let pending=null;
+function showPreview(){
+ const {m,info}=pending, {end,why}=limit(m);
+ $("qOut").innerHTML=`<div class="card done pre">
+  <span class="ok" style="color:var(--main)">이 약이 맞나요?</span>
+  <h3>${esc(m.name)}</h3><span class="kind" style="justify-self:start">${esc(typeOf(m.type).name)}</span>
+  ${end?`<div><span class="hint" style="margin:0">버리는 날</span><div class="big">${fmt(ymd(end))}</div><span class="hint" style="margin:0">${esc(why.replace("개봉 후","오늘 뜯었다고 보고"))}</span></div>`
+   :`<div><label for="qPExp" style="font-size:15px">사용기간 정보가 없어요. 포장에 적힌 날짜를 넣으면 달력에 들어가요. (안 넣어도 등록돼요)</label><input id="qPExp" type="date"></div>`}
+  ${info&&(info.use||info.once||info.efcy)?`<details><summary>복용법·주의사항 보기</summary><div class="drug" style="gap:12px;margin:10px 0 0">${infoBody(info)}</div></details>`:""}
+  <button type="button" class="pri" id="qReg">등록하기</button>
+  <button type="button" class="ghost" id="qRe">다른 약 찾기</button>
+ </div>`;
 }
 function showDone(m,info){
  const {end,why}=limit(m);
@@ -1019,6 +1035,8 @@ function showDone(m,info){
 }
 $("qOut").addEventListener("click",e=>{
  const id=e.target.id, m=meds.find(x=>x.id===lastReg);
+ if(id==="qReg"&&pending){const n={...pending.m,exp:$("qPExp")?.value||pending.m.exp},info=pending.info;pending=null;put(n);lastReg=n.id;showDone(n,info);$("qName").value="";toast("등록했어요");return}
+ if(id==="qRe"){pending=null;$("qOut").innerHTML="";$("qName").select();return}
  if(id==="qUndo"&&m){del(m.id);lastReg=null;$("qOut").innerHTML="";toast("등록을 취소했어요");$("qName").focus()}
  if(id==="qCal"&&m){const {end}=limit(m);calY=end.getFullYear();calM=end.getMonth();calSel=ymd(end);renderCal();tab("cal")}
  if(id==="qExpSave"&&m){const v=$("qExp").value;if(!v){toast("날짜를 골라 주세요");return}const n={...m,exp:v};put(n);showDone(n,null)}
@@ -1032,13 +1050,13 @@ $("qForm").addEventListener("submit",async e=>{
   if(info&&!info.web&&!termMonths(info.validTerm)){ // 공식 데이터에 사용기간이 없으면 웹에서 사용기간만 보충
    try{const w=await webLookup(info.name);if(w&&termMonths(w.validTerm))info={...info,validTerm:w.validTerm}}catch(e){}
   }
-  if(info){registerInfo(info);$("qName").value=""}
+  if(info)registerInfo(info);
   else $("qOut").innerHTML=`<div class="card"><p style="margin:0 0 12px">"${esc(name)}" 정보를 찾지 못했어요. 포장에 적힌 이름 그대로 써 보세요.</p><div class="acts"><button type="button" class="pri" id="qPlain">이름만 등록하기</button></div></div>`;
  }catch(err){
   $("qOut").innerHTML=`<div class="card"><p style="margin:0 0 12px">${esc(lookErr(err))}</p><div class="acts"><button type="button" class="pri" id="qPlain">이름만 등록하기</button></div></div>`;
- }finally{btn.disabled=false;btn.textContent="등록"}
+ }finally{btn.disabled=false;btn.textContent="찾기"}
 });
-$("qOut").addEventListener("click",e=>{if(e.target.id!=="qPlain")return;const name=$("qName").value.trim();if(name){registerInfo({name,form:""});$("qName").value=""}});
+$("qOut").addEventListener("click",e=>{if(e.target.id!=="qPlain")return;const name=$("qName").value.trim();if(name)registerInfo({name,form:""})});
 
 setInterval(render,60000);
 connect();

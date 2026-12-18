@@ -6,7 +6,10 @@ import { getMessaging } from "firebase-admin/messaging";
 
 const SITE = "https://yejiwon2010-svg.github.io/yakbox/";
 const DRY = process.env.DRY_RUN === "1";
-initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
+const raw = (process.env.FIREBASE_SERVICE_ACCOUNT || "").trim();
+if (!raw) { console.error("FIREBASE_SERVICE_ACCOUNT 비밀이 비어 있어요. GitHub → Settings → Secrets and variables → Actions → Repository secrets에 넣어 주세요."); process.exit(1); }
+let key; try { key = JSON.parse(raw); } catch { console.error("FIREBASE_SERVICE_ACCOUNT 내용이 JSON 모양이 아니에요. .json 파일 내용을 처음 { 부터 마지막 } 까지 전부 붙여 넣어 주세요."); process.exit(1); }
+initializeApp({ credential: cert(key) });
 const db = getFirestore(), fcm = getMessaging();
 
 // 사이트(index.html)의 limit()과 같은 계산이에요. TZ=Asia/Seoul로 실행해요.

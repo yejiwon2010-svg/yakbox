@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 집 약 관리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff8f3,#17161c);--card:light-dark(#ffffff,#22212a);--soft:light-dark(#fff0e8,#2c2a35);
+--ink:light-dark(#2b2b33,#f1eef0);--mute:light-dark(#6e6a72,#a9a4ad);--line:light-dark(#f0e4dc,#35323e);
+--main:light-dark(#ff7a59,#ff8a6b);--teal:light-dark(#178080,#5cc8c0);
+--ok:light-dark(#178060,#62d6a5);--warn:light-dark(#b0610a,#ffc061);--bad:light-dark(#d23a33,#ff8a80);
+--okb:light-dark(#e2f6ec,#1c3a2e);--warnb:light-dark(#fff1d9,#3d3018);--badb:light-dark(#ffe6e3,#43201e);
+--sh:light-dark(0 6px 20px #e8cfc033,0 0 0 #0000)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2,h3{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;line-height:1.2;margin:0}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+
+/* 위쪽 고정 바 + 탭 */
+.top{position:sticky;top:0;z-index:5;background:var(--card);box-shadow:0 2px 14px #0000000f;border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:4px 18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;padding:10px 0 4px;flex:1 1 auto}
+.brand h1{font-size:21px;white-space:nowrap}
+.logo{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--main);flex:none}
+.logo svg{width:17px;height:17px}
+.save{border:0;background:none;min-height:36px;padding:4px 6px;cursor:pointer;margin-left:auto;font-size:12px;color:var(--mute);display:flex;align-items:center;gap:5px;text-align:right;white-space:nowrap}
+.save i{width:7px;height:7px;border-radius:50%;background:var(--mute);flex:none}
+.save.on i{background:var(--ok)}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1 1 100%;margin:0 -6px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;display:flex;align-items:center;gap:5px;font:500 15px "Noto Sans KR",sans-serif;padding:0 9px;min-height:42px;border-radius:0;border:0;border-bottom:3px solid transparent;background:none;color:var(--mute);cursor:pointer;white-space:nowrap}
+.tabs button:hover{color:var(--ink)}
+.tabs button svg{display:none}
+.tabs button[aria-selected=true]{color:var(--main);border-bottom-color:var(--main);font-weight:700}
+.tabs .n{font-size:11px;background:var(--main);color:#fff;border-radius:999px;padding:0 6px;font-weight:700;line-height:1.5}
+@media(max-width:899px){.tabs button{flex:1;justify-content:center}}
+@media(min-width:900px){.bar{flex-wrap:nowrap}.brand{flex:none;padding:0;order:0}.tabs{flex:1 1 auto;order:1;margin:0;justify-content:center}.tabs button{min-height:60px}.save{order:2;margin-left:0}}
+
+main{padding:22px 16px 40px}
+section[hidden],[hidden]{display:none!important}
+.title{font-size:28px;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 18px;font-size:16px}
+
+.card{background:var(--card);border-radius:22px;padding:20px;box-shadow:var(--sh);border:1px solid var(--line)}
+
+/* 요약 */
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:var(--sh)}
+.sum b{display:block;font:400 32px/1.1 "Jua",sans-serif}
+.sum span{color:var(--mute);font-size:14px}
+@media(max-width:560px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.alert{border-radius:16px;padding:14px 18px;margin-bottom:12px;background:var(--badb);color:var(--bad);font-weight:500}
+.alert.w{background:var(--warnb);color:var(--warn)}
+.alert b{font-weight:700}
+
+/* 약 카드 */
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.med{display:flex;flex-direction:column;gap:14px}
+.med .head{display:flex;gap:14px;align-items:center}
+.dday{flex:none;display:grid;place-items:center;width:70px;height:70px;border-radius:20px;background:var(--stb);color:var(--st);font:400 21px/1 "Jua",sans-serif;text-align:center}
+.med h3{font-size:22px}
+.kind{display:inline-block;font-size:13px;color:var(--teal);background:light-dark(#e4f4f3,#1d3433);border-radius:999px;padding:1px 10px;margin-top:4px}
+.until{background:var(--soft);border-radius:14px;padding:10px 14px}
+.until b{display:block;font-size:18px}
+.until span{font-size:14px;color:var(--mute)}
+.bin{margin:0;font-size:15px}.bin em{font-style:normal;color:var(--mute);margin-right:6px}
+.facts{display:grid;gap:8px;margin:0;padding:0;list-style:none;font-size:16px}
+.facts li{display:grid;grid-template-columns:5.5em 1fr;gap:8px}
+.facts em{font-style:normal;color:var(--mute)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+
+button{font:500 16px "Noto Sans KR",sans-serif;min-height:44px;padding:8px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--main);border-color:var(--main);color:#fff;font-weight:700}
+button.big{width:100%;min-height:54px;font-size:18px}
+button.ghost{background:transparent;border-color:transparent;color:var(--mute)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.tabs button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+
+/* 폼 */
+.step{margin-bottom:16px}
+.step h2{font-size:21px;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.step h2 i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--main);color:#fff;font-style:normal;font-size:16px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+label{display:block;font-weight:700;font-size:16px;margin-bottom:6px}
+input,select,textarea{width:100%;font:16px "Noto Sans KR",sans-serif;padding:12px 14px;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:80px;resize:vertical}
+.hint{font-size:14px;color:var(--mute);margin-top:6px;line-height:1.5}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips label{display:flex;align-items:center;gap:8px;font-weight:500;border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;min-height:46px;cursor:pointer;margin:0;background:var(--bg)}
+.chips label:has(input:checked){border-color:var(--main);background:var(--soft);color:var(--main);font-weight:700}
+.chips input{width:18px;height:18px;min-height:0;accent-color:var(--main)}
+
+/* 오늘 */
+.today{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px}
+.slot h3{font-size:21px;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.slot h3 small{font:400 14px "Noto Sans KR",sans-serif;color:var(--mute)}
+.slot.now{border:2px solid var(--main)}
+.slot.now h3 small{color:var(--main);font-weight:700}
+.chk{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px dashed var(--line);font-weight:500;margin:0;cursor:pointer}
+.chk input{width:24px;height:24px;min-height:0;accent-color:var(--ok);flex:none}
+.chk.done span{text-decoration:line-through;color:var(--mute)}
+.none{color:var(--mute);font-size:15px;margin:4px 0 0}
+
+/* 복용량 */
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:500;font-size:14px}
+tr.pick td{background:var(--soft);color:var(--main);font-weight:700}
+.result{margin-top:18px;padding:18px 20px;border-radius:18px;background:var(--main);color:#fff}
+.result b{font:400 34px/1.2 "Jua",sans-serif;display:block}
+.result small{opacity:.9;font-size:14px}
+.result button{background:#fff;color:var(--main);border:0;font-weight:700;margin-top:12px}
+.wait{margin-top:18px;padding:16px 20px;border-radius:18px;background:var(--soft);color:var(--mute)}
+.scroll{overflow-x:auto}
+
+/* 안내 */
+.info{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}
+.info h3{font-size:21px;margin-bottom:10px}
+.info ul{margin:0;padding-left:1.2em}.info li{margin:4px 0}
+.bars div{display:grid;grid-template-columns:8.5em 1fr 3.5em;gap:10px;align-items:center;font-size:15px;margin:10px 0}
+.bars i{display:block;height:12px;border-radius:6px;background:var(--teal)}
+.bars span:last-child{text-align:right;font-weight:700}
+
+/* 약 검색 */
+.sbox{display:flex;gap:8px;margin-bottom:10px}
+.sbox input{flex:1;font-size:17px;min-height:52px;border-radius:999px;padding:12px 20px;background:var(--card)}
+.sbox button{border-radius:999px;min-height:52px;flex:none}
+.qchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.qchips button{min-height:38px;padding:4px 14px;border-radius:999px;font-size:15px;background:var(--soft);border:0}
+.found{color:var(--mute);font-size:15px;margin:0 0 12px}
+.ext{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px;margin:0 0 16px}
+.ext a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:6px 12px;border-radius:12px;border:1px solid var(--line);color:var(--mute);font-size:15px;font-weight:500;text-decoration:none;text-align:center;background:var(--card)}
+.ext a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.ext small{grid-column:1/-1;color:var(--mute);font-size:13px}
+.drug{display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
+.drug h3{font-size:22px}
+.drug .co{color:var(--mute);font-size:14px}
+.drug .tags{display:flex;gap:6px;flex-wrap:wrap}
+.drug .tags span{font-size:13px;border-radius:999px;padding:1px 10px;background:var(--soft)}
+.drug .tags .kind{margin:0}
+.dsec h4{margin:0 0 4px;font-size:16px;color:var(--teal);font-weight:700}
+.dsec p{margin:0;white-space:pre-line;font-size:16px}
+.dsec.use{background:var(--soft);border-radius:14px;padding:12px 14px}
+.dsec.bad h4{color:var(--bad)}
+.drug{gap:14px}
+.drug .eff{margin:-4px 0 0;font-size:16px}
+.sum4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sum4 div{background:var(--soft);border-radius:14px;padding:10px 12px}
+.sum4 span{display:block;font-size:13px;color:var(--mute)}
+.sum4 b{display:block;font-size:16px;line-height:1.4}
+.kids{margin:0;font-size:15px;color:var(--teal);font-weight:500}
+.blk{border-radius:14px;padding:12px 14px;border:1px solid var(--line)}
+.blk.red{background:var(--badb);border-color:transparent}
+.blk h4{margin:0 0 8px;font-size:15px;font-weight:700}
+.blk.red h4{color:var(--bad)}
+.blk.red p{color:var(--ink)}
+.chipl{display:flex;flex-wrap:wrap;gap:6px}
+.chipl span{background:var(--soft);border-radius:999px;padding:3px 12px;font-size:15px}
+.blk.red .chipl span{background:var(--card);color:var(--bad);font-weight:500}
+.blist{margin:0;padding-left:1.1em;font-size:15px}.blist li{margin:3px 0}
+.orig summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:36px}
+.orig .dsec{margin-top:10px}
+.drug .note{margin:0;font-size:13px;color:var(--mute)}
+.dsec.use small{display:block;color:var(--mute);font-size:13px;margin-top:6px}
+.drug details{border-top:1px dashed var(--line);padding-top:10px}
+.drug summary{cursor:pointer;font-weight:700;min-height:32px}
+.drug details .dsec{margin-top:10px}
+.drug .src{font-size:13px;color:var(--mute);margin:0}
+
+.calc{margin-top:16px;border-radius:16px;padding:14px 16px;background:var(--stb,var(--soft));color:var(--ink);display:grid;gap:6px}
+.calc b{font:400 22px/1.25 "Jua",sans-serif;color:var(--st,var(--ink))}
+.calc span{font-size:15px;color:var(--mute)}
+.calc p{margin:0;font-size:15px}
+.look{margin-top:16px;border:1.5px solid var(--teal);border-radius:16px;padding:14px 16px;display:grid;gap:8px}
+.look h4{margin:0;font-size:15px;color:var(--teal)}
+.look p{margin:0;font-size:15px;white-space:pre-line}
+.look .src{font-size:13px;color:var(--mute)}
+.look .src a{color:var(--teal);word-break:break-all}
+.look .acts{margin-top:4px}
+.look .big{font:400 24px/1.25 "Jua",sans-serif;color:var(--main)}
+.look details summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
+.look details p{margin-top:6px}
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.calhead h3{font-size:24px}
+.calhead button{min-width:44px;padding:8px 12px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.grid .wd{text-align:center;font-size:13px;color:var(--mute);padding:2px 0}
+.grid .wd:first-child{color:var(--bad)}
+.day{min-height:62px;border-radius:12px;background:var(--bg);border:1px solid var(--line);padding:4px;font-size:13px;display:flex;flex-direction:column;gap:2px;text-align:left;cursor:pointer;color:var(--ink);font-weight:400}
+.day.out{visibility:hidden}
+.day.today{border:2px solid var(--main)}
+.day.sel{background:var(--soft)}
+.day i{font-style:normal;font-size:11px;line-height:1.3;border-radius:6px;padding:1px 4px;background:var(--stb);color:var(--st);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:700}
+.day em{font-style:normal;font-size:11px;color:var(--mute)}
+@media(max-width:520px){.day{min-height:52px}.day i{font-size:0;height:7px;padding:0;border-radius:4px;background:var(--st)}}
+.evs{display:grid;gap:10px;margin-top:16px}
+.ev{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center}
+.ev .dday{width:56px;height:56px;font-size:17px;grid-row:span 2}
+.ev h3{font-size:19px}
+.ev p{margin:0;font-size:14px;color:var(--mute)}
+.ev .acts{grid-column:1/-1}
+#manual{margin-top:22px}
+#manual>summary{cursor:pointer;color:var(--mute);font-weight:500;min-height:44px;display:flex;align-items:center}
+.done{display:grid;gap:8px;border:2px solid var(--ok);background:var(--card)}
+.done .ok{color:var(--ok);font-weight:700}
+.done h3{font-size:24px}
+.done .big{font:400 28px/1.2 "Jua",sans-serif;color:var(--main)}
+.done details summary{cursor:pointer;color:var(--mute);font-size:15px;min-height:36px}
+.done details p{margin:6px 0 0;font-size:15px;white-space:pre-line}
+.loading{color:var(--mute)}
+.openrow{display:flex;gap:8px}.openrow input{flex:1}.openrow button{flex:none;padding:8px 12px}
+.empty{text-align:center;padding:44px 20px;color:var(--mute)}
+.empty svg{width:56px;height:56px;margin-bottom:8px}
+footer{padding:20px 16px 30px;color:var(--mute);font-size:14px;line-height:1.6}
+footer p{max-width:960px;margin:0 auto 6px}
+dialog{border:0;border-radius:22px;padding:22px;background:var(--card);color:var(--ink);max-width:min(92vw,400px)}
+dialog::backdrop{background:#0007}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast.on{opacity:1}
+@media(max-width:600px){table{font-size:14px}.title{font-size:25px}.brand h1{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="top">
+ <div class="wrap bar">
+  <div class="brand">
+   <span class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z" fill="#fff"/></svg></span>
+   <h1>우리 집 약 관리</h1>
+  </div>
+  <button type="button" class="save" id="status"><i></i><span>로그인</span></button>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+ </div>
+</div>
+
+<main class="wrap">
+ <section id="t-cal">
+  <div id="alerts"></div>
+  <div class="card">
+   <div class="calhead"><button type="button" id="cPrev" aria-label="이전 달">‹</button><h3 id="cTitle"></h3><button type="button" id="cNext" aria-label="다음 달">›</button></div>
+   <div class="grid" id="cGrid"></div>
+  </div>
+  <div class="evs" id="cList"></div>
+  <div id="cPhone" style="margin-top:12px">
+   <button type="button" id="cIcs" style="width:100%">휴대폰 달력에도 넣기 (전날·당일 알림)</button>
+  </div>
+ </section>
+
+ <section id="t-list" style="margin-top:12px">
+  <h2 class="title" style="font-size:24px">내 약 <small style="font:400 15px 'Noto Sans KR',sans-serif;color:var(--mute)">버릴 날이 가까운 순서</small></h2>
+  <div class="sum" id="sum" hidden></div>
+  <div class="list" id="list"></div>
+ </section>
+
+ <section id="t-add" hidden>
+  <h2 class="title" id="formTitle">약 등록</h2>
+  <div id="quick">
+   <p class="sub">약 이름만 쓰면 돼요. 사용기간을 찾아서 버리는 날을 계산하고 달력에 넣어 줘요.</p>
+   <form class="sbox" id="qForm"><input id="qName" type="search" placeholder="예: 타이레놀정500밀리그람" autocomplete="off" aria-label="약 이름"><button class="pri" type="submit" id="qGo">등록</button></form>
+   <div id="qOut"></div>
+  </div>
+  <details id="manual"><summary>직접 자세히 입력하기</summary>
+  <form id="form" style="margin-top:14px">
+   <div class="card step">
+    <h2><i>1</i>어떤 약인가요?</h2>
+    <div class="f">
+     <div hidden><label for="fPreset">복용량 표가 있는 약에서 고르기</label>
+      <select id="fPreset"><option value="">직접 입력할게요</option></select></div>
+     <div><label for="fName">약 이름 (포장에 적힌 상표명)</label><div class="openrow"><input id="fName" required placeholder="예: 타이레놀정500밀리그람"><button type="button" class="pri" id="fLook" hidden>정보 찾기</button></div></div>
+     <div><label for="fType">약 종류</label><select id="fType"></select></div>
+    </div>
+    <div id="fInfo" hidden></div>
+   </div>
+   <div class="card step">
+    <h2><i>2</i>언제까지 쓸 수 있나요?</h2>
+    <div class="f">
+     <div><label for="fExp">포장에 적힌 유통기한</label><input id="fExp" type="date"></div>
+     <div><label for="fOpen">개봉한 날 (조제약은 받은 날)</label><div class="openrow"><input id="fOpen" type="date"><button type="button" id="fToday">오늘</button></div>
+      <div class="hint">등록하는 오늘을 개봉일로 넣어 뒀어요. 아직 안 뜯었으면 지워 주세요.</div></div>
+     <div><label for="fDays">개봉 후 쓸 수 있는 날 수</label><input id="fDays" type="number" min="0" inputmode="numeric">
+      <div class="hint">약 종류에 맞춰 자동으로 들어가요. 설명서와 다르면 고쳐주세요.</div></div>
+    </div>
+    <div class="calc" id="fCalc" aria-live="polite"></div>
+   </div>
+   <div class="card step">
+    <h2><i>3</i>어떻게 먹나요?</h2>
+    <div id="doseBox" hidden style="margin-bottom:16px">
+     <label for="fRow">나이·체중 고르기</label>
+     <select id="fRow"></select>
+    </div>
+    <div class="f">
+     <div><label for="fDose">한 번에 먹는 양</label><input id="fDose" placeholder="예: 5mL, 1정"></div>
+     <div><label for="fHow">복용법·주의사항</label><textarea id="fHow" placeholder="예: 4~6시간 간격, 하루 최대 5회"></textarea></div>
+    </div>
+    <div style="margin-top:16px"><label>먹는 시간</label>
+     <div class="chips" id="fTimes"></div>
+     <div class="hint">아플 때만 먹는 약이면 고르지 않아도 돼요.</div></div>
+   </div>
+   <button class="pri big" type="submit" id="fSubmit">저장하기</button>
+   <button type="button" class="ghost big" id="fCancel" hidden>수정 그만두기</button>
+  </form>
+  </details>
+ </section>
+
+ <section id="t-today" hidden>
+  <h2 class="title">오늘 먹을 약</h2>
+  <p class="sub" id="todayDate"></p>
+  <div class="today" id="today"></div>
+ </section>
+
+ <section id="t-dose" hidden>
+  <h2 class="title">복용량 찾기</h2>
+  <p class="sub">약 설명서의 용량 표를 옮긴 거예요. 나이와 체중이 다른 칸을 가리키면 체중을 따라요.</p>
+  <div class="card">
+   <div class="f">
+    <div><label for="dMed">약</label><select id="dMed"></select></div>
+    <div><label for="dAge">나이 (만)</label><input id="dAge" type="number" min="0" step="1" inputmode="numeric" placeholder="예: 5"></div>
+    <div><label for="dKg">체중 (kg)</label><input id="dKg" type="number" min="0" step="0.1" inputmode="decimal" placeholder="예: 18"></div>
+   </div>
+   <div id="dOut"></div>
+   <div class="scroll" style="margin-top:18px"><table id="dTable"></table></div>
+   <p class="hint" id="dSrc"></p>
+  </div>
+ </section>
+
+ <section id="t-find" hidden>
+  <h2 class="title">약 정보 검색</h2>
+  <p class="sub">약 이름을 검색하면 효능, 복용법, 주의사항, 보관법, 사용기간이 나와요.</p>
+  <form class="sbox" id="sForm" role="search">
+   <input id="sQ" type="search" placeholder="약 이름 검색 (예: 타이레놀)" autocomplete="off" aria-label="약 이름">
+   <button class="pri" type="submit">찾기</button>
+  </form>
+  <div class="qchips" id="sChips"></div>
+  <div id="sOut"></div>
+ </section>
+
+ <section id="t-info" hidden>
+  <h2 class="title">사용기한·버리는 법</h2>
+  <p class="sub">일반적으로 알려진 기준이에요. 실제로는 약 설명서와 약사 안내를 따르세요.</p>
+  <div class="info">
+   <div class="card">
+    <h3>뜯으면 기한이 짧아져요</h3>
+    <div class="bars" id="bars"></div>
+   </div>
+   <div class="card">
+    <h3>기한 전이라도 버려요</h3>
+    <ul>
+     <li>색이 변했거나 냄새가 이상할 때</li>
+     <li>알약이 부서지거나 눅눅할 때</li>
+     <li>시럽이 뿌옇거나 덩어리가 생겼을 때</li>
+     <li>연고가 분리되거나 굳었을 때</li>
+    </ul>
+   </div>
+   <div class="card">
+    <h3>남은 약 버리는 법</h3>
+    <p style="margin-top:0">쓰레기통이나 하수구에 버리면 땅과 물이 오염돼요. <b>폐의약품 수거함</b>에 넣어주세요.</p>
+    <ul>
+     <li>수거함은 약국, 보건소, 주민센터 등에 있어요 (지역마다 달라요).</li>
+     <li>알약은 포장을 벗겨 알약만 모아요.</li>
+     <li>시럽은 한 병에 모아 새지 않게 닫아요.</li>
+     <li>연고·안약은 용기째 버려요.</li>
+    </ul>
+   </div>
+  </div>
+ </section>
+</main>
+
+<footer>
+ <p>이 사이트는 약 설명서 내용을 정리해 보여줄 뿐 진단이나 처방을 대신하지 않아요. 처방약은 약봉투에 적힌 대로 드시고, 증상이 계속되면 약사·의사와 상담하세요.</p>
+ <p>약 정보는 식품의약품안전처 공공데이터(e약은요, 의약품 제품 허가정보)를 옮긴 거예요. 사용기간은 만든 날부터 센 기간이라, 등록일부터 계산한 버리는 날은 추정이에요.</p>
+</footer>
+
+<dialog id="dlg"><p id="dlgMsg" style="margin-top:0;font-size:18px"></p><div class="acts" style="justify-content:flex-end"><button id="dlgNo">취소</button><button id="dlgYes" class="pri">삭제</button></div></dialog>
+<dialog id="auth">
+ <h2 style="font-size:24px;margin-bottom:6px" id="aTitle">로그인</h2>
+ <p class="hint" style="margin:0 0 14px" id="aSub">로그인하면 어느 기기에서나 내 약을 볼 수 있어요.</p>
+ <form id="aForm">
+  <div id="aFields">
+   <label for="aEmail">이메일</label><input id="aEmail" type="email" autocomplete="email" required>
+   <label for="aPw" style="margin-top:10px">비밀번호 (6자 이상)</label><input id="aPw" type="password" autocomplete="current-password" minlength="6" required>
+  </div>
+  <p id="aErr" class="hint" style="color:var(--bad);min-height:1.2em"></p>
+  <button class="pri big" type="submit" id="aGo">로그인</button>
+ </form>
+ <button type="button" class="ghost big" id="aSwitch">처음이에요? 회원가입</button>
+ <button type="button" class="ghost big" id="aOut" hidden>로그아웃</button>
+ <button type="button" class="ghost big" id="aGuest">로그인 없이 쓰기 (이 기기에만 저장)</button>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// Firebase 설정 (공개해도 되는 값이에요. 비밀번호가 아니에요)
+const firebaseConfig = {
+  apiKey: "AIzaSyCqvdq293gCSFAlnS67F2ety8ogxiPIZmA",
+  authDomain: "yejiwon2010-8ec82.firebaseapp.com",
+  projectId: "yejiwon2010-8ec82",
+  storageBucket: "yejiwon2010-8ec82.firebasestorage.app",
+  messagingSenderId: "519947727748",
+  appId: "1:519947727748:web:2046dc8652ca14b54563d1"
+};
+</script>
+<script>
+{
+/* ====== 동아리원이 고쳐 쓰는 데이터 ====== */
+// 약 종류별 개봉 후 사용 일수 (일반적으로 알려진 참고 기준, 0 = 포장 유통기한만)
+const TYPES = [
+ {id:"pill",   name:"포장된 알약·캡슐", days:0},
+ {id:"rxpill", name:"조제받은 알약",    days:60},
+ {id:"powder", name:"조제받은 가루약",  days:30},
+ {id:"syrup",  name:"시럽 (병 개봉)",   days:30},
+ {id:"rxsyr",  name:"조제받은 시럽",    days:14},
+ {id:"eye",    name:"안약",             days:30},
+ {id:"eye1",   name:"일회용 인공눈물",  days:1},
+ {id:"oint",   name:"연고·크림",        days:180},
+ {id:"etc",    name:"기타",             days:0}
+];
+// 복용량 표 (예시용 가상 데이터! 실제 약 설명서를 보고 바꾸세요)
+// 나이: 만 나이 이상~미만, 체중: kg 이상~미만
+const DOSE_DATA = [
+ {id:"kidsyrup", name:"예시 어린이 해열 시럽 (가상)", type:"syrup",
+  interval:"4~6시간 간격", max:"하루 최대 5회", src:"예시 데이터 · 실제 제품 설명서로 바꿔 넣으세요",
+  rows:[
+   {age:[1,2],  kg:[10,12], dose:"5mL"},
+   {age:[2,4],  kg:[12,16], dose:"7.5mL"},
+   {age:[4,7],  kg:[16,23], dose:"10mL"},
+   {age:[7,9],  kg:[23,30], dose:"15mL"},
+   {age:[9,11], kg:[30,38], dose:"20mL"},
+   {age:[11,13],kg:[38,43], dose:"25mL"}
+  ]},
+ {id:"tablet", name:"예시 해열진통제 정제 (가상)", type:"pill",
+  interval:"4~6시간 간격", max:"하루 최대 4회", src:"예시 데이터 · 실제 제품 설명서로 바꿔 넣으세요",
+  rows:[
+   {age:[12,15], kg:[40,60],  dose:"1정"},
+   {age:[15,200],kg:[40,200], dose:"1~2정"}
+  ]}
+];
+const SLOTS = [{id:"morning",name:"아침",h:8},{id:"lunch",name:"점심",h:12},{id:"dinner",name:"저녁",h:18},{id:"bed",name:"자기 전",h:22}];
+/* ====================================== */
+
+// 위쪽 탭 (아이콘은 선 그림)
+const TABS=[
+ {id:"cal",  name:"달력",     ic:""},
+ {id:"add",  name:"등록",     ic:""},
+ {id:"find", name:"약 정보 검색", ic:""}
+];
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const parse=s=>{if(!s)return null;const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const fmt=s=>{const d=parse(s);return d?`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`:"-"};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const typeOf=id=>TYPES.find(t=>t.id===id)||TYPES.at(-1);
+// 약 종류별 버리는 법 (폐의약품 수거함 기준)
+const DISPOSE={
+ pill:"포장(상자·비닐)을 벗기고 알약만 모아 폐의약품 수거함에 넣어요.",
+ rxpill:"약봉투에서 알약만 꺼내 모아 폐의약품 수거함에 넣어요.",
+ powder:"가루약은 뜯지 말고 포장지째 폐의약품 수거함에 넣어요.",
+ syrup:"시럽은 한 병에 모아 새지 않게 닫아서 폐의약품 수거함에 넣어요.",
+ rxsyr:"물약은 한 병에 모아 새지 않게 닫아서 폐의약품 수거함에 넣어요.",
+ eye:"안약은 용기째 폐의약품 수거함에 넣어요.",
+ eye1:"일회용 인공눈물은 용기째 폐의약품 수거함에 넣어요.",
+ oint:"연고·크림은 튜브나 통째로 폐의약품 수거함에 넣어요.",
+ etc:"폐의약품 수거함에 넣거나 약국에 버리는 법을 물어보세요."
+};
+const disposeOf=t=>DISPOSE[t]||DISPOSE.etc;
+
+let meds=[], editId=null, store=null, cur="cal", calY=new Date().getFullYear(), calM=new Date().getMonth(), calSel=null;
+
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2200)}
+function setStatus(t,on){$("status").className="save"+(on?" on":"");$("status").lastElementChild.textContent=t}
+
+/* ---------- 저장소: 계정에 저장(db), 안 되면 이 브라우저에 저장 ---------- */
+const LKEY="medbox-v1";
+const local={
+ load(){try{return JSON.parse(localStorage.getItem(LKEY)||"[]")}catch(e){return[]}},
+ save(){try{localStorage.setItem(LKEY,JSON.stringify(meds))}catch(e){}}
+};
+async function put(m){
+ const i=meds.findIndex(x=>x.id===m.id); if(i<0)meds.push(m); else meds[i]=m;
+ render();
+ if(store){try{await store.doc(m.id).set(m)}catch(e){toast("저장에 실패했어요. 잠시 후 다시 해보세요.")}}
+ else local.save();
+}
+async function del(id){
+ meds=meds.filter(x=>x.id!==id); render();
+ if(store){try{await store.doc(id).delete()}catch(e){toast("삭제에 실패했어요.")}}
+ else local.save();
+}
+
+let fdb=null, unsub=null, me=null;
+async function connect(){
+ meds=local.load(); render();
+ try{firebase.initializeApp(firebaseConfig); fdb=firebase.firestore();}
+ catch(e){store=null;setStatus("이 기기에만 저장",false);return}
+ firebase.auth().onAuthStateChanged(u=>{
+  me=u; unsub?.(); unsub=null;
+  if(!u){store=null;meds=local.load();render();setStatus("로그인하기",false);
+   let guest=false;try{guest=localStorage.getItem("medbox-guest")==="1"}catch(e){}
+   if(!guest)openAuth();return}
+  const col=fdb.collection("users").doc(u.uid).collection("meds");
+  store={doc:id=>col.doc(id)}; setStatus("불러오는 중…",false);
+  unsub=col.onSnapshot(snap=>{
+   const remote=snap.docs.map(d=>({...d.data()})).filter(m=>m&&m.id);
+   const loc=local.load();
+   if(!snap.metadata.fromCache&&!remote.length&&loc.length){ // 이 기기에 있던 약을 계정으로 옮기기
+    loc.forEach(m=>col.doc(m.id).set(m).catch(()=>{}));
+   } else {meds=remote;render()}
+   setStatus(u.email.split("@")[0]+" · 저장됨",true);
+  },()=>{setStatus("저장 연결 실패",false);toast("저장소에 연결하지 못했어요. 잠시 후 다시 열어 주세요.")});
+ });
+}
+/* ---------- 로그인 창 ---------- */
+let signup=false;
+function openAuth(){
+ const on=!!me; $("aErr").textContent="";
+ $("aFields").hidden=on; $("aGo").hidden=on; $("aSwitch").hidden=on; $("aGuest").hidden=on; $("aOut").hidden=!on;
+ $("aTitle").textContent=on?"내 계정":signup?"회원가입":"로그인";
+ $("aSub").textContent=on?me.email+"(으)로 로그인했어요. 약은 이 계정에 저장돼요.":"로그인하면 어느 기기에서나 내 약을 볼 수 있어요.";
+ $("aGo").textContent=signup?"가입하기":"로그인"; $("aSwitch").textContent=signup?"이미 계정이 있어요? 로그인":"처음이에요? 회원가입";
+ if(!$("auth").open)$("auth").showModal();
+}
+const authMsg=c=>({"auth/invalid-email":"이메일 모양이 맞지 않아요.","auth/email-already-in-use":"이미 가입된 이메일이에요. 로그인해 주세요.","auth/weak-password":"비밀번호는 6자 이상이어야 해요.",
+ "auth/invalid-credential":"이메일이나 비밀번호가 틀렸어요.","auth/wrong-password":"이메일이나 비밀번호가 틀렸어요.","auth/user-not-found":"가입되지 않은 이메일이에요.","auth/too-many-requests":"너무 많이 시도했어요. 잠시 후 다시 해 주세요.",
+ "auth/network-request-failed":"인터넷 연결을 확인해 주세요.","auth/operation-not-allowed":"Firebase에서 이메일/비밀번호 로그인이 아직 켜지지 않았어요."}[c]||"잠시 후 다시 해 주세요.");
+$("status").addEventListener("click",openAuth);
+$("aSwitch").addEventListener("click",()=>{signup=!signup;openAuth()});
+$("aGuest").addEventListener("click",()=>{try{localStorage.setItem("medbox-guest","1")}catch(e){}$("auth").close();setStatus("이 기기에만 저장",false)});
+$("aOut").addEventListener("click",async()=>{await firebase.auth().signOut();try{localStorage.setItem("medbox-guest","1")}catch(e){}$("auth").close();toast("로그아웃했어요")});
+$("aForm").addEventListener("submit",async e=>{
+ e.preventDefault(); const em=$("aEmail").value.trim(), pw=$("aPw").value; $("aErr").textContent=""; $("aGo").disabled=true;
+ try{signup?await firebase.auth().createUserWithEmailAndPassword(em,pw):await firebase.auth().signInWithEmailAndPassword(em,pw);
+  $("auth").close(); $("aPw").value=""; toast(signup?"가입했어요! 이제 약이 계정에 저장돼요":"로그인했어요");}
+ catch(err){$("aErr").textContent=authMsg(err.code)}finally{$("aGo").disabled=false}
+});
+
+/* ---------- 사용기한 계산 ---------- */
+function limit(m){
+ const exp=parse(m.exp), op=parse(m.opened), days=Number(m.days)||0;
+ let end=exp, why="포장 유통기한 기준";
+ if(op&&days>0){const o=new Date(op);o.setDate(o.getDate()+days-1);if(!end||o<end){end=o;why=`개봉 후 ${days}일 기준`}}
+ const tm=Number(m.term)||0, from=parse(m.estFrom||m.opened);
+ if(tm>0&&from){const o=new Date(from);o.setMonth(o.getMonth()+tm);o.setDate(o.getDate()-1);if(!end||o<end){end=o;why=`사용기간 ${tm}개월 · 등록일부터 계산`}}
+ if(!end)return{end:null,left:null,why:"날짜를 넣으면 계산해줘요"};
+ return{end,left:Math.round((end-today())/864e5),why};
+}
+function state(left){
+ if(left===null)return["--mute","--soft","?"];
+ if(left<0)return["--bad","--badb","기한<br>지남"];
+ if(left<=7)return["--warn","--warnb",left===0?"오늘<br>까지":"D-"+left];
+ return["--ok","--okb","D-"+left];
+}
+
+/* ---------- 화면 그리기 ---------- */
+function tabsHtml(todo){
+ $("tabs").innerHTML=TABS.map(t=>`<button role="tab" data-t="${t.id}" aria-selected="${t.id===cur}"><svg viewBox="0 0 24 24">${t.ic}</svg>${t.name}${t.id==="today"&&todo?`<span class="n">${todo}</span>`:""}</button>`).join("");
+}
+function render(){
+ const L=meds.map(m=>({m,...limit(m)})).sort((a,b)=>(a.left??1e9)-(b.left??1e9));
+ const over=L.filter(x=>x.left!==null&&x.left<0), soon=L.filter(x=>x.left!==null&&x.left>=0&&x.left<=7);
+ const tKey=ymd(new Date());
+ const todo=meds.reduce((n,m)=>n+(m.times||[]).filter(s=>!(m.taken?.[tKey]||[]).includes(s)).length,0);
+ tabsHtml(todo);
+ $("sum").innerHTML=[[meds.length,"등록된 약",""],[soon.length,"곧 기한 끝",soon.length?"--warn":""],[over.length,"기한 지남",over.length?"--bad":""],[todo,"오늘 남은 복용",""]]
+  .map(([n,t,c])=>`<div><b style="${c?`color:var(${c})`:""}">${n}</b><span>${t}</span></div>`).join("");
+ $("alerts").innerHTML=(over.length?`<div class="alert"><b>기한이 지난 약이 있어요.</b> ${over.map(x=>esc(x.m.name)).join(", ")} · 폐의약품 수거함에 버려주세요.</div>`:"")
+  +(soon.length?`<div class="alert w"><b>일주일 안에 기한이 끝나요.</b> ${soon.map(x=>esc(x.m.name)).join(", ")}</div>`:"");
+ $("list").innerHTML=L.length?L.map(({m,end,left,why})=>{
+  const[c,b,label]=state(left);
+  const times=(m.times||[]).map(s=>SLOTS.find(x=>x.id===s)?.name).filter(Boolean).join(", ");
+  return`<article class="card med" style="--st:var(${c});--stb:var(${b})">
+   <div class="head"><div class="dday">${label}</div>
+    <div><h3>${esc(m.name)}</h3><span class="kind">${esc(typeOf(m.type).name)}</span></div></div>
+   <div class="until"><span>버리는 날</span><b>${end?fmt(ymd(end)):"날짜 없음"}</b></div>
+   <p class="bin"${left!==null&&left<0?' style="color:var(--bad);font-weight:700"':""}><em>버릴 때</em> ${esc(disposeOf(m.type))}</p>
+   <div class="acts">${m.opened||!Number(m.days)?"":`<button class="pri" data-open="${esc(m.id)}">오늘 뜯었어요</button>`}<button data-edit="${esc(m.id)}">수정</button><button class="ghost" data-del="${esc(m.id)}">삭제</button></div>
+  </article>`}).join(""):`<div class="card empty" style="grid-column:1/-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="3" width="10" height="18" rx="5"/><path d="M7 12h10"/></svg><p style="font-size:18px;margin:0 0 14px">아직 등록된 약이 없어요.</p><button class="pri" data-go="add">첫 약 등록하기</button></div>`;
+ renderToday();
+ renderCal();
+}
+
+function renderToday(){
+ const now=new Date(), key=ymd(now), h=now.getHours();
+ $("todayDate").textContent=`${now.getMonth()+1}월 ${now.getDate()}일 · 먹은 약을 누르면 체크돼요.`;
+ const curS=[...SLOTS].reverse().find(s=>h>=s.h-2)||SLOTS[0];
+ const any=meds.some(m=>(m.times||[]).length);
+ $("today").innerHTML=any?SLOTS.map(s=>{
+  const ms=meds.filter(m=>(m.times||[]).includes(s.id));
+  return`<div class="card slot ${s.id===curS.id?"now":""}"><h3>${s.name}<small>${s.id===curS.id?"지금":s.h+"시쯤"}</small></h3>
+   ${ms.length?ms.map(m=>{const done=(m.taken?.[key]||[]).includes(s.id);
+    return`<label class="chk ${done?"done":""}"><input type="checkbox" data-take="${esc(m.id)}" data-slot="${s.id}" ${done?"checked":""}><span>${esc(m.name)}${m.dose?` · ${esc(m.dose)}`:""}</span></label>`}).join(""):`<p class="none">먹을 약 없음</p>`}
+  </div>`}).join(""):`<div class="card empty" style="grid-column:1/-1"><p style="margin:0 0 14px">먹는 시간을 정한 약이 없어요.<br>약을 등록할 때 먹는 시간을 골라주세요.</p><button class="pri" data-go="add">약 등록하러 가기</button></div>`;
+}
+
+/* ---------- 탭 ---------- */
+function tab(t){
+ if(!TABS.some(x=>x.id===t))t="cal";
+ cur=t;
+ document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
+ document.querySelectorAll("main section").forEach(s=>s.hidden=!(s.id==="t-"+t||(t==="cal"&&s.id==="t-list")));
+ document.querySelector(`#tabs [data-t="${t}"]`)?.scrollIntoView({inline:"nearest",block:"nearest"});
+ if(t==="find"&&typeof search==="function")try{search()}catch(e){}
+ if(t==="add")calc();
+ scrollTo(0,0);
+}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)tab(b.dataset.t)});
+
+/* ---------- 등록 폼 ---------- */
+$("fType").innerHTML=TYPES.map(t=>`<option value="${t.id}">${t.name}</option>`).join("");
+$("fPreset").innerHTML+=DOSE_DATA.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join("");
+$("fTimes").innerHTML=SLOTS.map(s=>`<label><input type="checkbox" id="fT-${s.id}" value="${s.id}">${s.name}</label>`).join("");
+$("fDays").value=typeOf($("fType").value).days;
+$("fType").addEventListener("change",()=>{$("fDays").value=typeOf($("fType").value).days});
+const rowText=r=>`만 ${r.age[0]}세${r.age[1]>=200?" 이상":`~${r.age[1]-1}세`} · ${r.kg[0]}kg${r.kg[1]>=200?" 이상":`~${r.kg[1]}kg`} → ${r.dose}`;
+function presetChange(){
+ const p=DOSE_DATA.find(d=>d.id===$("fPreset").value);
+ $("doseBox").hidden=!p;
+ if(!p)return;
+ $("fName").value=p.name; $("fType").value=p.type; $("fDays").value=typeOf(p.type).days;
+ $("fRow").innerHTML=`<option value="">고르세요</option>`+p.rows.map((r,i)=>`<option value="${i}">${esc(rowText(r))}</option>`).join("");
+ $("fHow").value=`${p.interval}, ${p.max}`;
+}
+$("fPreset").addEventListener("change",presetChange);
+$("fRow").addEventListener("change",()=>{
+ const p=DOSE_DATA.find(d=>d.id===$("fPreset").value), r=p?.rows[$("fRow").value];
+ if(r)$("fDose").value=r.dose;
+});
+function calc(){
+ const m={exp:$("fExp").value,opened:$("fOpen").value,days:$("fDays").value,
+  term:termMonths(($("fHow").value.match(/허가 사용기간:[^\n]*/)||[""])[0]),estFrom:$("fOpen").value||ymd(new Date())};
+ const {end,left,why}=limit(m), box=$("fCalc"), [c,b]=state(left);
+ box.style.setProperty("--st",`var(${c})`); box.style.setProperty("--stb",`var(${b})`);
+ box.innerHTML=end
+  ?`<b>${left<0?"기한이 지났어요":`${fmt(ymd(end))}까지 쓸 수 있어요`}</b><span>${left<0?`${fmt(ymd(end))}에 끝났어요`:left===0?"오늘까지예요":`앞으로 ${left}일 남았어요`} · ${esc(why)}</span>`
+  :`<b style="color:var(--ink)">날짜를 넣으면 기한을 계산해 줘요</b><span>${Number(m.days)>0?"유통기한이나 개봉한 날 중 하나만 넣어도 돼요.":"포장에 적힌 유통기한을 넣어 주세요."}</span>`;
+ box.innerHTML+=`<p><b style="font:700 15px 'Noto Sans KR',sans-serif;color:var(--ink)">버릴 때</b> · ${esc(disposeOf($("fType").value))}</p>`;
+}
+$("form").addEventListener("input",()=>setTimeout(calc));
+$("form").addEventListener("change",()=>setTimeout(calc));
+$("fToday").addEventListener("click",()=>{$("fOpen").value=ymd(new Date());calc()});
+function resetForm(){
+ $("form").reset(); editId=null; $("doseBox").hidden=true;
+ $("fDays").value=typeOf($("fType").value).days;
+ $("formTitle").textContent="약 등록"; $("fSubmit").textContent="저장하기"; $("fCancel").hidden=true;
+ $("fOpen").value=ymd(new Date()); $("fInfo").hidden=true; $("fInfo").innerHTML="";
+ $("quick").hidden=false; $("manual").open=false;
+}
+$("fCancel").addEventListener("click",()=>{resetForm();tab("list")});
+$("form").addEventListener("submit",e=>{
+ e.preventDefault();
+ const old=meds.find(m=>m.id===editId);
+ const p=DOSE_DATA.find(d=>d.id===$("fPreset").value), r=p?.rows[$("fRow").value];
+ const m={
+  id:editId||("m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),
+  name:$("fName").value.trim(), type:$("fType").value, days:Number($("fDays").value)||0,
+  exp:$("fExp").value, opened:$("fOpen").value, dose:$("fDose").value.trim(), how:$("fHow").value.trim(),
+  who:r?`만 ${r.age[0]}세~ · ${r.kg[0]}kg~ 기준`:(old?.who||""),
+  times:SLOTS.filter(s=>$("fT-"+s.id).checked).map(s=>s.id),
+  taken:old?.taken||{}, created:old?.created||Date.now(), ...(old?.term?{term:old.term,estFrom:old.estFrom}:{})
+ };
+ const tmh=termMonths(($("fHow").value.match(/허가 사용기간:[^\n]*/)||[""])[0]);
+ if(!m.term&&tmh){m.term=tmh;m.estFrom=m.opened||ymd(new Date())}
+ if(!m.name)return;
+ put(m); toast(editId?"수정했어요":"저장했어요"); resetForm(); tab("list");
+});
+
+function editMed(id){
+ const m=meds.find(x=>x.id===id); if(!m)return;
+ resetForm(); editId=id;
+ $("fName").value=m.name; $("fType").value=m.type; $("fDays").value=m.days; $("fExp").value=m.exp||""; $("fOpen").value=m.opened||"";
+ $("fDose").value=m.dose||""; $("fHow").value=m.how||"";
+ SLOTS.forEach(s=>$("fT-"+s.id).checked=(m.times||[]).includes(s.id));
+ $("formTitle").textContent=`${m.name} 수정`; $("fSubmit").textContent="수정한 내용 저장"; $("fCancel").hidden=false;
+ $("quick").hidden=true; $("manual").open=true;
+ tab("add");
+}
+
+/* ---------- 버튼들 ---------- */
+let pendingDel=null;
+document.addEventListener("click",e=>{
+ const t=e.target.closest("button"); if(!t||t.closest("#tabs"))return;
+ if(t.dataset.go)tab(t.dataset.go);
+ if(t.dataset.edit)editMed(t.dataset.edit);
+ if(t.dataset.open){const m=meds.find(x=>x.id===t.dataset.open);if(m){put({...m,opened:ymd(new Date())});toast("오늘을 개봉일로 저장했어요")}}
+ if(t.dataset.del){const m=meds.find(x=>x.id===t.dataset.del);if(!m)return;pendingDel=m.id;$("dlgMsg").textContent=`${m.name}을(를) 목록에서 지울까요?`;$("dlg").showModal()}
+});
+$("dlgNo").addEventListener("click",()=>$("dlg").close());
+$("dlgYes").addEventListener("click",()=>{$("dlg").close();if(pendingDel)del(pendingDel);pendingDel=null});
+
+$("today").addEventListener("change",e=>{
+ const c=e.target; if(!c.dataset.take)return;
+ const m=meds.find(x=>x.id===c.dataset.take); if(!m)return;
+ const key=ymd(new Date());
+ const taken={}; // 최근 14일 기록만 남김
+ const cut=new Date();cut.setDate(cut.getDate()-14);const ck=ymd(cut);
+ Object.entries(m.taken||{}).forEach(([k,v])=>{if(k>=ck)taken[k]=[...v]});
+ const set=new Set(taken[key]||[]); c.checked?set.add(c.dataset.slot):set.delete(c.dataset.slot); taken[key]=[...set];
+ put({...m,taken});
+});
+
+/* ---------- 복용량 찾기 ---------- */
+$("dMed").innerHTML=DOSE_DATA.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join("");
+function dose(){
+ const p=DOSE_DATA.find(d=>d.id===$("dMed").value); if(!p)return;
+ const age=$("dAge").value===""?null:Number($("dAge").value), kg=$("dKg").value===""?null:Number($("dKg").value);
+ const inR=(v,[a,b])=>v!==null&&v>=a&&v<b;
+ const byKg=p.rows.findIndex(r=>inR(kg,r.kg)), byAge=p.rows.findIndex(r=>inR(age,r.age));
+ const pick=byKg>=0?byKg:byAge;
+ $("dTable").innerHTML=`<thead><tr><th>나이 (만)</th><th>체중</th><th>한 번에</th></tr></thead><tbody>`+
+  p.rows.map((r,i)=>`<tr class="${i===pick?"pick":""}"><td>${r.age[0]}세${r.age[1]>=200?" 이상":` ~ ${r.age[1]-1}세`}</td><td>${r.kg[0]}${r.kg[1]>=200?"kg 이상":` ~ ${r.kg[1]}kg`}</td><td>${esc(r.dose)}</td></tr>`).join("")+"</tbody>";
+ let msg="";
+ if(age===null&&kg===null)msg=`<div class="wait">나이나 체중을 넣으면 맞는 용량을 찾아드려요.</div>`;
+ else if(pick<0)msg=`<div class="alert" style="margin:18px 0 0">표에 맞는 칸이 없어요. 이 나이·체중에는 맞지 않는 약일 수 있으니 약사에게 물어보세요.</div>`;
+ else{
+  const r=p.rows[pick], differ=byKg>=0&&byAge>=0&&byKg!==byAge;
+  msg=`<div class="result"><small>한 번에 먹는 양</small><b>${esc(r.dose)}</b>${esc(p.interval)} · ${esc(p.max)}<br>
+   <small>${byKg>=0?(differ?"나이와 체중이 다른 칸을 가리켜서 체중 기준으로 골랐어요.":"체중 기준으로 찾았어요."):"나이 기준으로 찾았어요. 체중을 넣으면 더 정확해요."}</small><br>
+   <button id="dAdd" type="button">이 용량으로 약 등록하기</button></div>`;
+ }
+ $("dOut").innerHTML=msg;
+ $("dSrc").textContent="출처: "+p.src;
+ const add=$("dAdd");
+ if(add)add.onclick=()=>{
+  resetForm(); $("fPreset").value=p.id; presetChange(); $("fRow").value=String(pick);
+  $("fDose").value=p.rows[pick].dose; tab("add");
+ };
+}
+["dMed","dAge","dKg"].forEach(i=>$(i).addEventListener("input",dose));
+dose();
+
+/* ---------- 안내 탭 막대 ---------- */
+const maxD=Math.max(...TYPES.map(t=>t.days));
+$("bars").innerHTML=TYPES.filter(t=>t.days).sort((a,b)=>a.days-b.days)
+ .map(t=>`<div><span>${t.name}</span><i style="width:${Math.max(3,t.days/maxD*100)}%"></i><span>${t.days===1?"당일":t.days>=60?Math.round(t.days/30)+"개월":t.days+"일"}</span></div>`).join("")
+ +`<p class="hint">포장된 알약·캡슐은 뜯지 않았다면 포장에 적힌 유통기한까지 써요.</p>`;
+
+/* ---------- 약 검색 (식약처 공공데이터를 정리한 drugs.json) ---------- */
+// 제형 → 등록 폼의 약 종류 + 버리는 법
+const FORMS=[
+ {re:/점안|안약|인공눈물|눈물|아이드롭/, type:"eye", one:/1회용|일회용|1회|unit/i, how:"안약은 용기째 폐의약품 수거함에 넣어요."},
+ {re:/연고|크림|겔|젤|로션|외용액|스프레이/, type:"oint", how:"연고·크림은 튜브나 통째로 폐의약품 수거함에 넣어요."},
+ {re:/파스|패치|플라스타|카타플라스마|첩부/, type:"etc", how:"파스·패치는 쓰기 전 것을 포장째 수거함에 넣어요. 다 쓴 파스는 접착면을 맞붙여 접어 버려요. 지역 안내도 확인하세요."},
+ {re:/시럽|현탁|액|드링크|내용액|물약/, type:"syrup", how:"시럽·물약은 한 병에 모아 새지 않게 닫아서 폐의약품 수거함에 넣어요."},
+ {re:/정|캡슐|환|과립|산제|츄어블|가루/, type:"pill", how:"알약은 포장(종이 상자, 비닐)을 벗기고 알약만 모아 폐의약품 수거함에 넣어요."}
+];
+const formOf=d=>{const s=(d.form||"")+" "+(d.name||"");const f=FORMS.find(f=>f.re.test(s));
+ if(!f)return{type:"etc",how:"폐의약품 수거함에 넣거나 약국에 물어보세요."};
+ return{type:f.type==="eye"&&f.one.test(s)?"eye1":f.type,how:f.how}};
+const norm=s=>String(s||"").toLowerCase().replace(/[\s()\[\]·.,\-_/]/g,"");
+let DRUGS=null, DMETA={};
+const SEC=[["efcy","이런 증상에 써요"],["warn","꼭 알아야 할 경고"],["atpn","주의사항"],["intrc","같이 먹으면 안 되는 것"],["se","부작용"]];
+
+async function loadDrugs(){
+ try{const r=await fetch("data/index.json",{cache:"no-cache"});if(!r.ok)throw 0;const j=await r.json();DMETA=j;
+  DRUGS=(Array.isArray(j.items)?j.items:[]).map(([id,name,company,s,ef])=>({id:String(id),name:String(name),company:String(company||""),s,ef:String(ef||"")}))}
+ catch(e){DRUGS=[]}
+ DRUGS.forEach(d=>d._k=norm(d.name));
+ $("sChips").innerHTML=DRUGS.length?["해열","감기","소화","설사","연고","인공눈물","파스","멀미","알레르기"].map(q=>`<button type="button" data-q="${q}">${q}</button>`).join(""):"";
+ search();
+}
+// 자세한 설명은 100개씩 나눈 파일(data/d번호.json)에서 필요할 때만 받아요
+const DETAIL={};
+const full=d=>{const x=DETAIL[d.s]?.[d.id];return x?{...d,...x}:null};
+async function loadShards(list){
+ await Promise.all([...new Set(list.map(d=>d.s))].filter(s=>!(s in DETAIL)).map(s=>
+  fetch(`data/d${s}.json`).then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>{DETAIL[s]=j&&typeof j==="object"?j:{}})));
+}
+function drugCard(d0){
+ const d=full(d0)||d0;
+ const f=formOf(d);
+ return`<article class="card drug">
+  <div><h3>${esc(d.name)}</h3>${d.company?`<div class="co">${esc(d.company)}</div>`:""}</div>
+  <div class="tags"><span class="kind">${esc(typeOf(f.type).name)}</span></div>
+  ${infoBody(d)}
+  <p class="src">식약처 e약은요${DMETA.asOf?` · ${esc(DMETA.asOf)} 기준`:""}</p>
+  <div class="acts"><button class="pri" type="button" data-reg="${esc(d.id)}">내 약으로 등록</button></div>
+ </article>`;
+}
+function myCard(m){
+ const lines=[m.dose&&("한 번에 "+m.dose),m.how].filter(Boolean);
+ const times=(m.times||[]).map(s=>SLOTS.find(x=>x.id===s)?.name).filter(Boolean).join(", ");
+ return`<article class="card drug">
+  <div><h3>${esc(m.name)}</h3></div>
+  <div class="tags"><span class="kind">${esc(typeOf(m.type).name)}</span><span>내가 등록한 약</span></div>
+  <div class="dsec use"><h4>내가 적어 둔 복용법</h4><p>${lines.length?esc(lines.join("\n")):"아직 복용법을 안 적었어요. 수정을 눌러 약봉투나 설명서에 적힌 대로 넣어 주세요."}</p>
+   ${times?`<small>먹는 시간: ${esc(times)}</small>`:""}</div>
+  <div class="acts"><button data-edit="${esc(m.id)}">수정</button></div>
+ </article>`;
+}
+function exCard(d){
+ return`<article class="card drug">
+  <div><h3>${esc(d.name)}</h3></div>
+  <div class="tags"><span class="kind">${esc(typeOf(d.type).name)}</span><span>예시 · 가상 데이터</span></div>
+  <div class="dsec use"><h4>복용법 (예시)</h4><p>${esc(d.interval+", "+d.max+"\n"+d.rows.map(rowText).join("\n"))}</p>
+   <small>실제 약이 아닌 연습용 예시예요. 이 사이트는 용량을 계산해 주지 않아요.</small></div>
+  <div class="acts"><button class="pri" type="button" data-dosego="${esc(d.id)}">복용량 찾기에서 보기</button></div>
+ </article>`;
+}
+function infoBody(i){
+ const f=formOf(i), L=a=>(a||[]).map(esc);
+ const tiles=[["한 번에",i.once],["하루",i.perDay],["언제",i.when],["사용기간",i.validTerm&&i.validTerm.replace(/^제조일로부터\s*/,"만든 날부터 ")]].filter(x=>x[1]);
+ if(!i.web){ // 식약처 공식 문장: 그대로 보여주기
+  const t=(v,h,c="")=>v?`<div class="blk ${c}"><h4>${h}</h4><p style="margin:0;font-size:15px;white-space:pre-line">${esc(v)}</p></div>`:"";
+  return`${i.efcy?`<p class="eff">${esc(i.efcy)}</p>`:""}
+  ${i.validTerm?`<div class="sum4"><div><span>사용기간</span><b>${esc(i.validTerm.replace(/^제조일로부터\s*/,"만든 날부터 "))}</b></div></div>`:""}
+  <div class="dsec use"><h4>복용량·먹는 법</h4><p>${esc(i.use||"설명서를 확인하세요.")}</p></div>
+  ${t(i.intrc,"같이 먹으면 안 돼요","red")}${t(i.se,"이런 부작용이 있을 수 있어요")}${t(i.warn,"꼭 알아두세요","red")}
+  ${i.atpn?`<details class="orig"><summary>주의사항 자세히 보기</summary><p style="margin:6px 0 0;font-size:15px;white-space:pre-line">${esc(i.atpn)}</p></details>`:""}
+  <div class="blk"><h4>보관하고 버리기</h4><ul class="blist">${[i.deposit||i.storage,f.how].filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+  <p class="note">용량은 이 사이트가 계산하지 않아요. 궁금하면 약사에게 물어보세요.</p>`;
+ }
+ const long=[["용법·용량",i.use]].filter(x=>x[1]);
+ return`${i.efcy?`<p class="eff">${esc(i.efcy)}</p>`:""}
+  ${tiles.length?`<div class="sum4">${tiles.map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join("")}</div>`:""}
+  ${i.kids?`<p class="kids">어린이: ${esc(i.kids)}</p>`:""}
+  ${i.avoid?.length?`<div class="blk red"><h4>같이 먹으면 안 돼요</h4><div class="chipl">${L(i.avoid).map(x=>`<span>${x}</span>`).join("")}</div></div>`:""}
+  ${i.seL?.length?`<div class="blk"><h4>이런 부작용이 있을 수 있어요</h4><div class="chipl">${L(i.seL).map(x=>`<span>${x}</span>`).join("")}</div></div>`:""}
+  ${i.atpnL?.length?`<div class="blk"><h4>꼭 알아두세요</h4><ul class="blist">${L(i.atpnL).map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}
+  <div class="blk"><h4>보관하고 버리기</h4><ul class="blist">${[i.deposit||i.storage,f.how].filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+  ${long.length?`<details class="orig"><summary>설명서 원문 보기</summary>${long.map(([k,v])=>`<div class="dsec"><h4>${k}</h4><p>${esc(v)}</p></div>`).join("")}</details>`:""}
+  <p class="note">용량은 이 사이트가 계산하지 않아요. 포장·설명서와 꼭 비교하고, 궁금하면 약사에게 물어보세요.</p>`;
+}
+function webCard(i){
+ const f=formOf(i);
+ const src=(i.sources||[]).map(x=>safeUrl(x.url)&&`<a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.title||x.url)}</a>`).filter(Boolean);
+ return`<article class="card drug">
+  <div><h3>${esc(i.name)}</h3>${i.company?`<div class="co">${esc(i.company)}</div>`:""}</div>
+  <div class="tags"><span class="kind">${esc(typeOf(f.type).name)}</span></div>
+  ${infoBody(i)}
+  <div class="acts"><button class="pri" type="button" data-wreg="1">내 약으로 등록</button></div>
+ </article>`;
+}
+let lastWeb=null, webSeq=0;
+function search(web){
+ const out=$("sOut"); if(!DRUGS)return;
+ const raw=$("sQ").value.trim(), q=norm(raw);
+ const chips=DRUGS.length?["해열","감기","소화","설사","연고","인공눈물","파스","멀미","알레르기"]:[...new Set(meds.map(m=>m.name))].slice(0,8);
+ $("sChips").innerHTML=chips.map(c=>`<button type="button" data-q="${esc(c)}">${esc(c)}</button>`).join("");
+ if(!q){out.innerHTML=`<p class="found">약 이름을 쓰고 찾기를 누르세요. 이름 일부만 써도 돼요.</p>`;return}
+ const u=encodeURIComponent(raw);
+ const ext=`<div class="ext"><a href="https://nedrug.mfds.go.kr/searchDrug?searchYn=true&itemName=${u}" target="_blank" rel="noopener">의약품안전나라에서 보기 ↗</a><a href="https://www.google.com/search?q=${encodeURIComponent(raw+" 복용법")}" target="_blank" rel="noopener">구글에서 보기 ↗</a></div>`;
+ const mine=meds.filter(m=>norm(m.name).includes(q));
+ const hit=DRUGS.filter(d=>d._k.includes(q)).sort((a,b)=>(a._k.indexOf(q)-b._k.indexOf(q))||a.name.length-b.name.length);
+ const words=raw.split(/\s+/).map(norm).filter(Boolean);
+ const byEf=hit.length?[]:DRUGS.filter(d=>words.every(w=>norm(d.ef).includes(w)));
+ const pub=hit.length?hit:byEf;
+ const webBox=pub.length?"":`<div id="sWeb">${lastWeb&&lastWeb.q===q?(lastWeb.info?webCard(lastWeb.info):`<div class="card empty" style="padding:22px">"${esc(raw)}" 정보를 찾지 못했어요. 포장에 적힌 이름 그대로 써 보세요.</div>`):`<p class="found"></p>`}</div>`;
+ const top=pub.slice(0,10), need=top.filter(d=>!(d.s in DETAIL));
+ if(need.length){out.innerHTML=`<div class="card loading">찾는 중…</div>`;const qq=raw;loadShards(need).then(()=>{if($("sQ").value.trim()===qq)search()});return}
+ out.innerHTML=webBox+(pub.length?`<p class="found">"${esc(raw)}" 식약처 정보 ${pub.length.toLocaleString()}개${pub.length>10?" 중 10개":""}</p>`:"")+top.map(drugCard).join("")+mine.map(myCard).join("")+ext;
+ if(web&&!pub.length&&!(lastWeb&&lastWeb.q===q)){
+  const my=++webSeq; $("sWeb").innerHTML=`<div class="card loading">"${esc(raw)}" 찾는 중… 30초쯤 걸릴 수 있어요.</div>`;
+  lookup(raw).then(info=>{if(my!==webSeq)return;lastWeb={q,info};search()})
+   .catch(e=>{if(my!==webSeq)return;const w=$("sWeb");if(w)w.innerHTML=`<div class="card empty" style="padding:22px">${esc(lookErr(e))}</div>`});
+ }
+}
+$("sForm").addEventListener("submit",e=>{e.preventDefault();search(true);$("sQ").blur()});
+$("sQ").addEventListener("input",()=>{clearTimeout(search.t);search.t=setTimeout(()=>search(),250)});
+$("sChips").addEventListener("click",e=>{const b=e.target.closest("button");if(b){$("sQ").value=b.dataset.q;search(true)}});
+$("sOut").addEventListener("click",e=>{
+ if(e.target.closest("[data-wreg]")&&lastWeb?.info){registerInfo(lastWeb.info);return}
+ const b=e.target.closest("[data-reg]"); if(!b)return;
+ const d0=DRUGS.find(x=>x.id===b.dataset.reg); if(!d0)return; const d=full(d0)||d0;
+ if(termMonths(d.validTerm)){registerInfo(d);return}
+ b.disabled=true;b.textContent="사용기간 찾는 중…";
+ webLookup(d.name).then(w=>registerInfo(w&&termMonths(w.validTerm)?{...d,validTerm:w.validTerm}:d)).catch(()=>registerInfo(d));
+});
+
+/* ---------- 달력 ---------- */
+function ends(){return meds.map(m=>({m,...limit(m)})).filter(x=>x.end)}
+function evCard({m,end,left}){
+ const [c,b,label]=state(left);
+ return`<article class="card ev" style="--st:var(${c});--stb:var(${b})"><div class="dday">${label}</div>
+  <h3>${esc(m.name)}</h3><p>${fmt(ymd(end))} · ${esc(disposeOf(m.type))}</p>
+  <div class="acts"><button type="button" class="ghost" data-edit="${esc(m.id)}">수정</button></div></article>`;
+}
+function renderCal(){
+ const first=new Date(calY,calM,1), n=new Date(calY,calM+1,0).getDate(), tk=ymd(new Date());
+ $("cTitle").textContent=`${calY}년 ${calM+1}월`;
+ const E=ends(), by={}; E.forEach(x=>{(by[ymd(x.end)]??=[]).push(x)});
+ let h=["일","월","화","수","목","금","토"].map(d=>`<div class="wd">${d}</div>`).join("");
+ for(let i=0;i<first.getDay();i++)h+=`<div class="day out"></div>`;
+ for(let d=1;d<=n;d++){
+  const k=ymd(new Date(calY,calM,d)), xs=by[k]||[];
+  h+=`<button type="button" class="day ${k===tk?"today":""} ${k===calSel?"sel":""}" data-day="${k}" aria-label="${calM+1}월 ${d}일${xs.length?`, 버릴 약 ${xs.length}개`:""}">${d}${xs.slice(0,2).map(x=>{const[c,b]=state(x.left);return`<i style="--st:var(${c});--stb:var(${b})">${esc(x.m.name)}</i>`}).join("")}${xs.length>2?`<em>+${xs.length-2}</em>`:""}</button>`;
+ }
+ $("cGrid").innerHTML=h;
+ const inMonth=E.filter(x=>x.end.getFullYear()===calY&&x.end.getMonth()===calM).sort((a,b)=>a.end-b.end);
+ const selOn=calSel&&calSel.startsWith(`${calY}-${String(calM+1).padStart(2,"0")}`);
+ const list=selOn?inMonth.filter(x=>ymd(x.end)===calSel):[];
+ $("cList").innerHTML=!selOn&&E.length?"":list.length?list.map(evCard).join("")
+  :`<div class="card empty" style="padding:24px">${E.length?(calSel?"이날 버릴 약은 없어요.":"이번 달에 버릴 약은 없어요."):"아직 달력에 넣은 약이 없어요."}<br><button class="pri" data-go="add" style="margin-top:12px">약 등록하기</button></div>`;
+ $("cPhone").hidden=!E.length;
+}
+$("cPrev").addEventListener("click",()=>{calM--;if(calM<0){calM=11;calY--}calSel=null;renderCal()});
+$("cNext").addEventListener("click",()=>{calM++;if(calM>11){calM=0;calY++}calSel=null;renderCal()});
+$("cGrid").addEventListener("click",e=>{const b=e.target.closest("[data-day]");if(!b)return;calSel=calSel===b.dataset.day?null:b.dataset.day;renderCal()});
+
+/* 휴대폰 달력 파일 (.ics) */
+const icsTxt=s=>String(s).replace(/\\/g,"\\\\").replace(/([,;])/g,"\\$1").replace(/\n/g,"\\n");
+function icsOf(xs){
+ const d8=d=>ymd(d).replace(/-/g,""), stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+ const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//uri-jip-yak//KO","CALSCALE:GREGORIAN"];
+ xs.forEach(({m,end})=>{const nx=new Date(end);nx.setDate(nx.getDate()+1);
+  L.push("BEGIN:VEVENT",`UID:${m.id}-${d8(end)}@uri-jip-yak`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${d8(end)}`,`DTEND;VALUE=DATE:${d8(nx)}`,
+   `SUMMARY:${icsTxt(m.name+" 버리는 날")}`,`DESCRIPTION:${icsTxt("사용기한이 끝나요. "+disposeOf(m.type))}`,
+   "BEGIN:VALARM","ACTION:DISPLAY","TRIGGER:-PT15H",`DESCRIPTION:${icsTxt("내일 "+m.name+" 기한이 끝나요")}`,"END:VALARM",
+   "BEGIN:VALARM","ACTION:DISPLAY","TRIGGER:PT9H",`DESCRIPTION:${icsTxt("오늘 "+m.name+"을(를) 버려 주세요")}`,"END:VALARM","END:VEVENT")});
+ L.push("END:VCALENDAR"); return L.join("\r\n")+"\r\n";
+}
+function saveIcs(xs,name){
+ if(!xs.length){toast("달력에 넣을 약이 없어요");return}
+ const url=URL.createObjectURL(new Blob([icsOf(xs)],{type:"text/calendar"}));
+ const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),5000); toast("받은 파일을 열면 휴대폰 달력에 들어가요");
+}
+$("cIcs").addEventListener("click",()=>saveIcs(ends().filter(x=>x.left>=0),"약-버리는-날.ics"));
+$("cList").addEventListener("click",e=>{const b=e.target.closest("[data-ics]");if(!b)return;const x=ends().find(x=>x.m.id===b.dataset.ics);if(x)saveIcs([x],"약-버리는-날.ics")});
+
+loadDrugs();
+$("fOpen").value=ymd(new Date());
+
+/* ---------- 등록 폼: 상표명으로 약 정보 찾기 ---------- */
+let sampleFn=null, lookInfo=null;
+
+const safeUrl=u=>/^https:\/\//.test(String(u||""))?String(u):"";
+// "제조일로부터 36개월", "3년" 같은 문장에서 개월 수 꺼내기
+function termMonths(v){const t=String(v||"");let m=t.match(/(\d+)\s*개월/);if(m)return+m[1];m=t.match(/(\d+)\s*년/);return m?m[1]*12:0}
+function lookEnd(){
+ const i=lookInfo, t=formOf({form:i.form,name:i.name}).type, days=typeOf(t).days, term=termMonths(i.validTerm), today=ymd(new Date());
+ const exp=$("fLookExp")?.value||"";
+ return{t,days,exp,term,today,...limit({exp,opened:days?today:"",days,term,estFrom:today})};
+}
+function lookDate(){
+ const {end,why,term}=lookEnd(), el=$("fLookDate"); if(!el)return;
+ el.innerHTML=end?`<span class="hint" style="margin:0">버리는 날 (자동 계산)</span><div class="big">${fmt(ymd(end))}</div><span class="hint" style="margin:0">${esc(why.replace("개봉 후","오늘 뜯었다고 보고"))}</span>`
+  :`<span class="hint" style="margin:0">사용기간 정보를 찾지 못해서 계산할 수 없어요. 포장에 적힌 날짜를 넣어 주세요.</span>`;
+}
+function showLook(info){
+ lookInfo=info; const box=$("fInfo"); box.hidden=false;
+ const t=formOf({form:info.form,name:info.name}).type;
+ const src=(info.sources||[]).map(x=>safeUrl(x.url)&&`<a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.title||x.url)}</a>`).filter(Boolean);
+ box.innerHTML=`<div class="look">
+  <p><b>${esc(info.name)}</b> · ${esc(typeOf(t).name)}</p>
+  <div id="fLookDate"></div>
+  <details${termMonths(info.validTerm)||typeOf(t).days?"":" open"}><summary>포장에 적힌 날짜가 더 빠르면 넣기 (선택)</summary><input id="fLookExp" type="date" aria-label="포장에 적힌 유통기한" style="margin-top:6px"></details>
+  <details><summary>자세히 보기 (사용기간·복용법·출처)</summary>
+   <p>허가된 사용기간: ${esc(info.validTerm||"찾지 못했어요")}</p>
+   ${info.use?`<p>복용법: ${esc(info.use)}</p>`:""}
+   <p class="src">${src.length?"출처: "+src.join(" · "):info.web?"출처를 받지 못했어요. 포장을 꼭 확인하세요.":"출처: 식품의약품안전처 e약은요 / 의약품 제품 허가정보"+(DMETA.asOf?" · 기준일 "+esc(DMETA.asOf):"")}</p>
+   ${info.web?`<p class="src">웹에서 찾은 정보라 틀릴 수 있어요. 포장과 비교해 주세요.</p>`:""}
+  </details>
+  <div class="acts"><button type="button" class="pri" id="fUse">달력에 넣기</button><button type="button" class="ghost" id="fNo">아니에요</button></div>
+ </div>`;
+ lookDate();
+ $("fLookExp")?.addEventListener("input",lookDate);
+}
+function fillLook(){
+ const i=lookInfo; if(!i)return; const {t,days,exp,end}=lookEnd();
+ if(!end){toast("유통기한 날짜를 넣어 주세요");$("fLookExp")?.focus();return}
+ const m={id:"m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:i.name,type:t,days,
+  exp:exp||"",opened:days?ymd(new Date()):"",...(lookEnd().term?{term:lookEnd().term,estFrom:ymd(new Date())}:{}),dose:"",how:[i.use,i.validTerm&&("허가 사용기간: "+i.validTerm)].filter(Boolean).join("\n"),
+  who:"",times:[],taken:{},created:Date.now()};
+ put(m); resetForm(); calY=end.getFullYear(); calM=end.getMonth(); calSel=ymd(end); renderCal(); tab("cal");
+ toast(`${fmt(ymd(end))}에 달력에 넣었어요`);
+}
+$("fInfo").addEventListener("click",e=>{if(e.target.id==="fUse")fillLook();if(e.target.id==="fNo"){$("fInfo").hidden=true}});
+/* ---------- 약 이름으로 정보 찾기 (식약처 데이터 → 없으면 웹) ---------- */
+const lookCache={};
+function lookErr(e){return e?.code==="not_granted"?"정보 찾기를 허용하지 않아서 찾을 수 없어요.":e?.code==="rate_limited"?"잠시 후 다시 해 주세요.":e?.code==="unavailable"?"여기서는 정보를 찾을 수 없어요.":"정보를 찾지 못했어요. 잠시 후 다시 해 주세요."}
+async function lookup(name){
+ const q=norm(name), d=(DRUGS||[]).find(x=>x._k===q)||(DRUGS||[]).find(x=>x._k.includes(q));
+ if(d){await loadShards([d]);return full(d)||d}
+ return webLookup(name);
+}
+async function webLookup(name){
+ return null; // 독립 사이트에서는 식약처 자료만 써요
+ const q=norm(name);
+ if(q in lookCache)return lookCache[q];
+ const fn=sampleFn||await window.claude?.use?.("sample").catch(()=>null);
+ if(!fn)throw{code:"unavailable"};
+ const r=await fn(`한국에서 파는 의약품 "${name}"의 정보를 웹에서 찾아 주세요. 의약품안전나라(nedrug.mfds.go.kr) 같은 식품의약품안전처 자료나 제조사 설명서를 먼저 보세요. 찾은 자료에 적힌 내용만 쓰고, 찾지 못한 칸은 빈 문자열로 두세요. 추측하지 마세요.
+아래 JSON 하나만 답하세요. 다른 글은 쓰지 마세요.
+{"found":true 또는 false,"name":"정확한 제품명","company":"회사 이름","form":"정제, 캡슐, 시럽, 현탁액, 연고, 크림, 점안액, 패치, 가루 중 하나 또는 그대로","validTerm":"허가된 사용기간 문장 그대로 (예: 제조일로부터 36개월)","efcy":"효능을 30자 안으로 (예: 두통, 치통, 발열)","once":"성인 한 번에 먹는 양, 짧게 (예: 1~2정)","perDay":"하루 횟수와 최대량, 짧게 (예: 하루 3번, 최대 8정)","when":"언제 먹는지, 짧게 (예: 식후 30분, 4~6시간 간격)","kids":"어린이 복용 안내 한 줄 (설명서에 없으면 빈 문자열)","use":"설명서의 용법·용량 문장 그대로","avoid":["같이 먹으면 안 되는 약·음식·술, 각 15자 안, 최대 4개"],"se":["주요 부작용, 각 10자 안, 최대 5개"],"atpn":["꼭 알아야 할 주의사항, 각 35자 안의 한 문장, 최대 3개"],"deposit":"보관법 짧게 (예: 실온, 습기·햇빛 피하기)"}`,{webSearch:true,modelTier:"default"});
+ const m=String(r.text||"").match(/\{[\s\S]*\}/); let j=null; try{j=m?JSON.parse(m[0]):null}catch(e){}
+ const S=v=>typeof v==="string"?v.trim():"";
+ const A=v=>(Array.isArray(v)?v:typeof v==="string"?v.split(/[\n,·]/):[]).map(x=>typeof x==="string"?x.trim():"").filter(Boolean).slice(0,5);
+ const info=j&&j.found&&S(j.name)?{name:S(j.name),company:S(j.company),form:S(j.form),validTerm:S(j.validTerm),efcy:S(j.efcy),once:S(j.once),perDay:S(j.perDay),when:S(j.when),kids:S(j.kids),use:S(j.use),avoid:A(j.avoid),seL:A(j.se),atpnL:A(j.atpn),deposit:S(j.deposit),sources:r.sources||[],web:true}:null;
+ lookCache[q]=info; return info;
+}
+// 찾은 정보로 바로 저장하고 결과 보여주기
+let lastReg=null;
+function registerInfo(info){
+ const f=formOf(info), t=f.type, days=typeOf(t).days, term=termMonths(info.validTerm), td=ymd(new Date());
+ const m={id:"m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:info.name,type:t,days,exp:"",opened:days?td:"",
+  ...(term?{term,estFrom:td}:{}),dose:[info.once,info.perDay].filter(Boolean).join(", "),how:[info.when,info.avoid?.length&&("같이 먹으면 안 돼요: "+info.avoid.join(", ")),info.validTerm&&("허가 사용기간: "+info.validTerm)].filter(Boolean).join("\n"),
+  who:"",times:[],taken:{},created:Date.now()};
+ put(m); lastReg=m.id; showDone(m,info);
+ if(cur!=="add")tab("add");
+}
+function showDone(m,info){
+ const {end,why}=limit(m);
+ $("qOut").innerHTML=`<div class="card done">
+  <span class="ok">✓ 등록했어요</span>
+  <h3>${esc(m.name)}</h3><span class="kind" style="justify-self:start">${esc(typeOf(m.type).name)}</span>
+  ${end?`<div><span class="hint" style="margin:0">버리는 날</span><div class="big">${fmt(ymd(end))}</div><span class="hint" style="margin:0">${esc(why.replace("개봉 후","오늘 뜯었다고 보고"))}</span></div>`
+   :`<div><label for="qExp" style="font-size:15px">사용기간을 못 찾았어요. 포장에 적힌 날짜를 넣으면 달력에 들어가요.</label><div class="openrow"><input id="qExp" type="date"><button type="button" class="pri" id="qExpSave">넣기</button></div></div>`}
+  ${info&&(info.use||info.once||info.efcy)?`<details><summary>복용법·주의사항 보기</summary><div class="drug" style="gap:12px;margin:10px 0 0">${infoBody(info)}</div></details>`:""}
+  <div class="acts">${end?`<button type="button" class="pri" id="qCal">달력에서 보기</button>`:""}<button type="button" id="qUndo">취소</button></div>
+ </div>`;
+}
+$("qOut").addEventListener("click",e=>{
+ const id=e.target.id, m=meds.find(x=>x.id===lastReg);
+ if(id==="qUndo"&&m){del(m.id);lastReg=null;$("qOut").innerHTML="";toast("등록을 취소했어요");$("qName").focus()}
+ if(id==="qCal"&&m){const {end}=limit(m);calY=end.getFullYear();calM=end.getMonth();calSel=ymd(end);renderCal();tab("cal")}
+ if(id==="qExpSave"&&m){const v=$("qExp").value;if(!v){toast("날짜를 골라 주세요");return}const n={...m,exp:v};put(n);showDone(n,null)}
+});
+$("qForm").addEventListener("submit",async e=>{
+ e.preventDefault(); const name=$("qName").value.trim(); if(!name){$("qName").focus();return}
+ const btn=$("qGo"); btn.disabled=true; btn.textContent="찾는 중…";
+ $("qOut").innerHTML=`<div class="card loading">"${esc(name)}" 사용기간을 찾고 있어요. 30초쯤 걸릴 수 있어요.</div>`;
+ try{
+  let info=await lookup(name);
+  if(info&&!info.web&&!termMonths(info.validTerm)){ // 공식 데이터에 사용기간이 없으면 웹에서 사용기간만 보충
+   try{const w=await webLookup(info.name);if(w&&termMonths(w.validTerm))info={...info,validTerm:w.validTerm}}catch(e){}
+  }
+  if(info){registerInfo(info);$("qName").value=""}
+  else $("qOut").innerHTML=`<div class="card"><p style="margin:0 0 12px">"${esc(name)}" 정보를 찾지 못했어요. 포장에 적힌 이름 그대로 써 보세요.</p><div class="acts"><button type="button" class="pri" id="qPlain">이름만 등록하기</button></div></div>`;
+ }catch(err){
+  $("qOut").innerHTML=`<div class="card"><p style="margin:0 0 12px">${esc(lookErr(err))}</p><div class="acts"><button type="button" class="pri" id="qPlain">이름만 등록하기</button></div></div>`;
+ }finally{btn.disabled=false;btn.textContent="등록"}
+});
+$("qOut").addEventListener("click",e=>{if(e.target.id!=="qPlain")return;const name=$("qName").value.trim();if(name){registerInfo({name,form:""});$("qName").value=""}});
+
+setInterval(render,60000);
+connect();
+}
+</script>
+
+</body>
+</html>

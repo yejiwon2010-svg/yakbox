@@ -1,0 +1,23 @@
+name: 약 버릴 날 알림
+on:
+  schedule:
+    - cron: "0 0 * * *"   # 매일 한국 시간 오전 9시 (UTC 0시)
+  workflow_dispatch:       # Actions 탭에서 직접 실행해 볼 수 있어요
+permissions:
+  contents: read
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: notify
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund
+      - run: node send.mjs
+        env:
+          TZ: Asia/Seoul
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>우리 집 약 관리</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#2f6bff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="약 관리">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -285,6 +290,13 @@ button:active{transform:scale(.97)}
 .toast{transition:opacity .25s,transform .25s;transform:translate(-50%,12px)}.toast.on{transform:translate(-50%,0)}
 dialog[open]{animation:up .3s both}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.push{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:12px;padding:16px 18px}
+.push b{display:block;font-size:17px}.push span{display:block;font-size:14px;color:var(--mute)}
+.push button{flex:none}
+.logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#5b8cff,#2f6bff);box-shadow:0 4px 12px #2f6bff40}
+.logo svg{width:24px;height:24px}
+.brand h1.wm{font-size:20px;font-weight:900;letter-spacing:-.04em;color:var(--navy);display:flex;gap:3px;align-items:baseline}
+.brand h1.wm b{color:var(--main);font-weight:900}
 </style>
 </head>
 <body>
@@ -292,8 +304,8 @@ dialog[open]{animation:up .3s both}
 <div class="top">
  <div class="wrap bar">
   <div class="brand">
-   <span class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z" fill="#fff"/></svg></span>
-   <h1>우리 집 약 관리</h1>
+   <span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><g transform="rotate(-45 16 16)"><rect x="5" y="11" width="22" height="10" rx="5" fill="#fff"/><path d="M16 11h6a5 5 0 0 1 0 10h-6z" fill="#bcd0ff"/></g></svg></span>
+   <h1 class="wm">우리집<b>약관리</b></h1>
   </div>
   <button type="button" class="save" id="status"><i></i><span>로그인</span></button>
   <nav class="tabs" role="tablist" id="tabs"></nav>
@@ -334,6 +346,10 @@ dialog[open]{animation:up .3s both}
    <div class="grid" id="cGrid"></div>
   </div>
   <div class="evs" id="cList"></div>
+  <div class="card push" id="pushBox" hidden>
+   <div><b>버릴 날 알림 받기</b><span id="pushMsg">버릴 날 하루 전과 당일 아침 9시에 이 휴대폰으로 알려 줘요.</span></div>
+   <button type="button" class="pri" id="pushOn">알림 켜기</button>
+  </div>
   <div id="cPhone" style="margin-top:12px">
    <button type="button" id="cIcs" style="width:100%">휴대폰 달력에도 넣기 (전날·당일 알림)</button>
   </div>
@@ -484,6 +500,7 @@ dialog[open]{animation:up .3s both}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script>
 // Firebase 설정 (공개해도 되는 값이에요. 비밀번호가 아니에요)
 const firebaseConfig = {
@@ -494,6 +511,8 @@ const firebaseConfig = {
   messagingSenderId: "519947727748",
   appId: "1:519947727748:web:2046dc8652ca14b54563d1"
 };
+// 웹 푸시 인증서 키 (Firebase → 프로젝트 설정 → 클라우드 메시징 → 웹 푸시 인증서). 공개해도 되는 값이에요
+const VAPID_KEY = "";
 </script>
 <script>
 {
@@ -590,7 +609,7 @@ async function connect(){
  try{firebase.initializeApp(firebaseConfig); fdb=firebase.firestore();}
  catch(e){store=null;setStatus("이 기기에만 저장",false);return}
  firebase.auth().onAuthStateChanged(u=>{
-  me=u; unsub?.(); unsub=null;
+  me=u; unsub?.(); unsub=null; pushUI();
   if(!u){store=null;meds=local.load();render();setStatus("로그인",false);
    let guest=false;try{guest=localStorage.getItem("medbox-guest")==="1"}catch(e){}
    if(!guest)openAuth();return}
@@ -606,6 +625,35 @@ async function connect(){
   },()=>{setStatus("저장 연결 실패",false);toast("저장소에 연결하지 못했어요. 잠시 후 다시 열어 주세요.")});
  });
 }
+/* ---------- 휴대폰 알림 (웹 푸시) ---------- */
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent), standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+function pushUI(){
+ const box=$("pushBox"), msg=$("pushMsg"), btn=$("pushOn");
+ if(!me){box.hidden=true;return}
+ box.hidden=false; btn.hidden=false;
+ if(isIOS&&!standalone){msg.textContent="아이폰은 사파리에서 공유 버튼 → '홈 화면에 추가'를 한 뒤, 홈 화면의 앱으로 열어야 알림을 켤 수 있어요.";btn.hidden=true;return}
+ if(!("Notification" in window)||!("serviceWorker" in navigator)||!firebase.messaging?.isSupported?.()){msg.textContent="이 브라우저는 알림을 지원하지 않아요. 크롬이나 사파리로 열어 주세요.";btn.hidden=true;return}
+ if(Notification.permission==="denied"){msg.textContent="알림이 막혀 있어요. 브라우저 설정에서 이 사이트 알림을 허용해 주세요.";btn.hidden=true;return}
+ let on=false;try{on=localStorage.getItem("medbox-push")===me.uid}catch(e){}
+ if(on&&Notification.permission==="granted"){msg.textContent="알림이 켜져 있어요. 버릴 날 하루 전과 당일 아침 9시에 알려 줘요.";btn.textContent="다시 연결";}
+ else{msg.textContent="버릴 날 하루 전과 당일 아침 9시에 이 휴대폰으로 알려 줘요.";btn.textContent="알림 켜기"}
+}
+$("pushOn").addEventListener("click",async()=>{
+ const btn=$("pushOn"); if(!VAPID_KEY){toast("아직 알림 준비 중이에요");return}
+ btn.disabled=true; btn.textContent="켜는 중…";
+ try{
+  const perm=await Notification.requestPermission();
+  if(perm!=="granted"){toast("알림을 허용해야 받을 수 있어요");return}
+  const reg=await navigator.serviceWorker.register("firebase-messaging-sw.js");
+  const token=await firebase.messaging().getToken({vapidKey:VAPID_KEY,serviceWorkerRegistration:reg});
+  if(!token)throw 0;
+  await fdb.collection("users").doc(me.uid).collection("tokens").doc(token.slice(-40)).set({token,ua:navigator.userAgent.slice(0,120),created:Date.now()});
+  try{localStorage.setItem("medbox-push",me.uid)}catch(e){}
+  toast("알림을 켰어요!");
+ }catch(e){toast("알림을 켜지 못했어요. 잠시 후 다시 해 주세요.")}
+ finally{btn.disabled=false;pushUI()}
+});
+
 /* ---------- 로그인 창 ---------- */
 let signup=false;
 function openAuth(){

@@ -363,6 +363,12 @@ dialog[open]{animation:up .3s both}
   <h2 class="title" style="font-size:24px">오늘 먹을 약</h2>
   <p class="sub" id="todayDate"></p>
   <div class="today" id="today"></div>
+  <h2 class="title" style="font-size:22px;margin-top:22px">내일 먹을 약</h2>
+  <p class="sub" id="tmrDate"></p>
+  <div class="today" id="tmr"></div>
+  <h2 class="title" style="font-size:22px;margin-top:22px">약마다 먹을 시간 정하기</h2>
+  <p class="sub">시간을 정하면 그 시간에 알림이 와요.</p>
+  <div class="list" id="doseAll"></div>
  </section>
  <section id="t-list" style="margin-top:12px">
   <h2 class="title" style="font-size:24px">내 약 <small style="font:400 15px 'Noto Sans KR',sans-serif;color:var(--mute)">버릴 날이 가까운 순서</small></h2>
@@ -569,6 +575,7 @@ const hm=t=>{const[h,mi]=t.split(":").map(Number);return`${h<12?"오전":"오후
 // 위쪽 탭 (아이콘은 선 그림)
 const TABS=[
  {id:"cal",  name:"달력",     ic:""},
+ {id:"today",name:"먹을 약",   ic:""},
  {id:"add",  name:"등록",     ic:""},
  {id:"find", name:"약 정보 검색", ic:""}
 ];
@@ -731,26 +738,35 @@ function render(){
     <div><h3>${esc(m.name)}</h3><span class="kind">${esc(typeOf(m.type).name)}</span></div></div>
    <div class="until"><span>버리는 날</span><b>${end?fmt(ymd(end)):"날짜 없음"}</b></div>
    <p class="bin"${left!==null&&left<0?' style="color:var(--bad);font-weight:700"':""}><em>버릴 때</em> ${esc(disposeOf(m.type))}</p>
-   ${times?`<p class="times">⏰ ${esc(times)}</p>`:""}
-   <div class="acts">${m.opened||!Number(m.days)?"":`<button class="pri" data-open="${esc(m.id)}">오늘 뜯었어요</button>`}<button data-dose="${esc(m.id)}">⏰ ${times?"시간 바꾸기":"먹을 시간"}</button><button data-edit="${esc(m.id)}">수정</button><button class="ghost" data-del="${esc(m.id)}">삭제</button></div>
+   <div class="acts">${m.opened||!Number(m.days)?"":`<button class="pri" data-open="${esc(m.id)}">오늘 뜯었어요</button>`}<button data-edit="${esc(m.id)}">수정</button><button class="ghost" data-del="${esc(m.id)}">삭제</button></div>
   </article>`}).join(""):`<div class="card empty" style="grid-column:1/-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="3" width="10" height="18" rx="5"/><path d="M7 12h10"/></svg><p style="font-size:18px;margin:0 0 14px">아직 등록된 약이 없어요.</p><button class="pri" data-go="add">첫 약 등록하기</button></div>`;
  renderToday();
  renderCal();
 }
 
 function renderToday(){
- const now=new Date(), key=ymd(now), h=now.getHours();
+ const now=new Date(), key=ymd(now), h=now.getHours(), tm=new Date(now); tm.setDate(tm.getDate()+1); const tkey=ymd(tm);
  $("todayDate").textContent=`${now.getMonth()+1}월 ${now.getDate()}일 · 먹은 약을 누르면 체크돼요.`;
+ $("tmrDate").textContent=`${tm.getMonth()+1}월 ${tm.getDate()}일`;
  const curS=[...SLOTS].reverse().find(s=>h>=s.h-2)||SLOTS[0];
- const any=meds.some(m=>(m.times||[]).length);
- $("t-today").hidden=!(cur==="cal"&&any);
- $("today").innerHTML=any?SLOTS.map(s=>{
-  const ms=meds.filter(m=>(m.times||[]).includes(s.id)&&!(m.doseUntil&&m.doseUntil<key));
-  if(!ms.length)return"";
-  return`<div class="card slot ${s.id===curS.id?"now":""}"><h3>${s.name}<small>${s.id===curS.id?"지금 · ":""}${hm(slotAt(ms[0],s))}</small></h3>
-   ${ms.length?ms.map(m=>{const done=(m.taken?.[key]||[]).includes(s.id);
-    return`<label class="chk ${done?"done":""}"><input type="checkbox" data-take="${esc(m.id)}" data-slot="${s.id}" ${done?"checked":""}><span>${esc(m.name)}${m.dose?` · ${esc(m.dose)}`:""}</span></label>`}).join(""):`<p class="none">먹을 약 없음</p>`}
-  </div>`}).join(""):`<div class="card empty" style="grid-column:1/-1"><p style="margin:0 0 14px">먹는 시간을 정한 약이 없어요.<br>약을 등록할 때 먹는 시간을 골라주세요.</p><button class="pri" data-go="add">약 등록하러 가기</button></div>`;
+ const on=(m,k)=>{if(!(m.times||[]).length||(m.doseUntil&&m.doseUntil<k))return false;const e=limit(m).end;return!(e&&ymd(e)<k)};
+ const day=(k,isToday)=>{
+  const html=SLOTS.map(s=>{
+   const ms=meds.filter(m=>on(m,k)&&m.times.includes(s.id)); if(!ms.length)return"";
+   return`<div class="card slot ${isToday&&s.id===curS.id?"now":""}"><h3>${s.name}<small>${isToday&&s.id===curS.id?"지금 · ":""}${hm(slotAt(ms[0],s))}</small></h3>
+    ${ms.map(m=>{const done=(m.taken?.[k]||[]).includes(s.id), nm=`${esc(m.name)}${m.dose?` · ${esc(m.dose)}`:""}`;
+     return isToday?`<label class="chk ${done?"done":""}"><input type="checkbox" data-take="${esc(m.id)}" data-slot="${s.id}" ${done?"checked":""}><span>${nm}</span></label>`
+      :`<p class="chk" style="cursor:default">💊 <span>${nm}</span></p>`}).join("")}
+   </div>`}).join("");
+  return html||`<div class="card empty" style="grid-column:1/-1"><p style="margin:0">${isToday?"오늘":"내일"} 먹을 약이 없어요.${isToday&&!meds.some(m=>(m.times||[]).length)?"<br>아래에서 약마다 ⏰ 시간을 정해 주세요.":""}</p></div>`;
+ };
+ $("today").innerHTML=day(key,true);
+ $("tmr").innerHTML=day(tkey,false);
+ $("doseAll").innerHTML=meds.length?meds.map(m=>{
+  const times=SLOTS.filter(s=>(m.times||[]).includes(s.id)).map(s=>`${s.name} ${hm(slotAt(m,s))}`).join(", ");
+  return`<article class="card med"><div><h3>${esc(m.name)}</h3><p class="${times?"times":"hint"}" style="margin:6px 0 0">${times?"⏰ "+esc(times)+(m.doseUntil?` · ${fmt(m.doseUntil)}까지`:""):"아직 먹을 시간을 정하지 않았어요"}</p></div>
+   <div class="acts"><button type="button" class="${times?"":"pri"}" data-dose="${esc(m.id)}">⏰ ${times?"시간 바꾸기":"먹을 시간 정하기"}</button></div></article>`}).join("")
+  :`<div class="card empty" style="grid-column:1/-1"><p style="margin:0 0 14px">아직 등록된 약이 없어요.</p><button class="pri" data-go="add">약 등록하러 가기</button></div>`;
 }
 
 /* ---------- 탭 ---------- */
@@ -762,7 +778,8 @@ function tab(t){
  document.querySelector(`#tabs [data-t="${t}"]`)?.scrollIntoView({inline:"nearest",block:"nearest"});
  if(t==="find"&&typeof search==="function")try{search()}catch(e){}
  if(t==="add")calc();
- if(t==="cal")renderToday();
+ if(t==="today")renderToday();
+ const pb=$("pushBox"); if(t==="cal")$("t-cal").appendChild(pb); else if(t==="today")$("t-today").appendChild(pb);
  scrollTo(0,0);
 }
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)tab(b.dataset.t)});
@@ -1058,7 +1075,7 @@ function evCard({m,end,left}){
  const [c,b,label]=state(left);
  return`<article class="card ev" style="--st:var(${c});--stb:var(${b})"><div class="dday">${label}</div>
   <h3>${esc(m.name)}</h3><p>${fmt(ymd(end))} · ${esc(disposeOf(m.type))}</p>
-  <div class="acts"><button type="button" data-dose="${esc(m.id)}">⏰ ${(m.times||[]).length?"먹을 시간 바꾸기":"먹을 시간 알림"}</button><button type="button" class="ghost" data-edit="${esc(m.id)}">수정</button></div></article>`;
+  <div class="acts"><button type="button" class="ghost" data-edit="${esc(m.id)}">수정</button></div></article>`;
 }
 function renderCal(){
  const first=new Date(calY,calM,1), n=new Date(calY,calM+1,0).getDate(), tk=ymd(new Date());

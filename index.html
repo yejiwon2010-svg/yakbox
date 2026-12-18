@@ -360,6 +360,7 @@ dialog[open]{animation:up .3s both}
  </section>
 
  <section id="t-today" hidden style="margin-top:12px">
+  <div id="mixAll"></div>
   <h2 class="title" style="font-size:24px">오늘 먹을 약</h2>
   <p class="sub" id="todayDate"></p>
   <div class="today" id="today"></div>
@@ -761,6 +762,7 @@ function renderToday(){
   return html||`<div class="card empty" style="grid-column:1/-1"><p style="margin:0">${isToday?"오늘":"내일"} 먹을 약이 없어요.${isToday&&!meds.some(m=>(m.times||[]).length)?"<br>아래에서 약마다 ⏰ 시간을 정해 주세요.":""}</p></div>`;
  };
  $("today").innerHTML=day(key,true);
+ mixAllRender();
  $("tmr").innerHTML=day(tkey,false);
  $("doseAll").innerHTML=meds.length?meds.map(m=>{
   const times=SLOTS.filter(s=>(m.times||[]).includes(s.id)).map(s=>`${s.name} ${hm(slotAt(m,s))}`).join(", ");
@@ -878,6 +880,70 @@ $("today").addEventListener("change",e=>{
  put({...m,taken});
 });
 
+/* ---------- 같이 먹으면 위험한 약 (식약처 e약은요 '상호작용' 문장으로 확인) ---------- */
+// 약 종류: words = 설명서에 나오는 말, test = 그 종류인지 (식약처 '효능' 문장으로 판단)
+const MIXCAT=[
+ {name:"감기약",words:["감기약"],test:/감기/},
+ {name:"해열진통제",words:["해열진통제","해열제","진통제"],test:/해열|진통/},
+ {name:"소염진통제",words:["소염진통제","관절염약"],test:/소염|관절염/},
+ {name:"항히스타민제",words:["항히스타민제","알레르기용약","비염용 경구제"],test:/알레르기|두드러기|콧물|비염|재채기/},
+ {name:"멀미약",words:["멀미약"],test:/멀미/},
+ {name:"진해거담제",words:["진해거담제","기침약"],test:/기침|가래/},
+ {name:"진정제",words:["진정제","수면제","신경안정제","진정약"],test:/불면|수면|진정|신경과민/},
+ {name:"제산제",words:["제산제"],test:/제산|위산과다|속쓰림/},
+ {name:"피를 묽게 하는 약(항응고제·항혈소판제)",words:["항응고제","혈소판응집억제제","항혈소판제","항혈전제"],test:/혈전|항응고|혈소판/},
+ {name:"당뇨약",words:["당뇨약","혈당강하제"],test:/당뇨|혈당/},
+ {name:"철분제",words:["철분제"],test:/철 ?결핍|빈혈/}
+];
+const oral=d=>/복용/.test(d.use||"");
+const ingr=d=>[...String(d.name).matchAll(/\(([^()]+)\)/g)].flatMap(x=>x[1].split(/[,·/]| 및 /)).map(x=>x.trim()).filter(x=>x.length>=3&&!/향$|맛$|수출|^\d/.test(x));
+const cats=d=>oral(d)?MIXCAT.filter(c=>c.test.test((d.efcy||d.ef||"")+" "+d.name)):[];
+const sents=t=>String(t||"").split(/\n|(?<=[.다])\s+/).map(x=>x.trim()).filter(Boolean);
+const shortN=n=>String(n).replace(/^\d+\.\s*/,"").replace(/\(.*$/,"").trim();
+async function drugFor(m){
+ if(!DRUGS)await (drugsP??=loadDrugs()); if(!DRUGS?.length)return null;
+ const d=(m.seq&&DRUGS.find(x=>x.id===m.seq))||DRUGS.find(x=>x.name===m.name); if(!d)return null;
+ await loadShards([d]); return full(d);
+}
+// x의 '상호작용' 문장이 y를 가리키는지
+function hit(x,y){
+ const ss=sents(x.intrc); if(!ss.length)return null;
+ for(const g of ingr(y)){const s=ss.find(t=>t.includes(g));if(s)return{s,why:`${shortN(y.name)}에 ${g} 성분이 들어 있어요`}}
+ for(const c of cats(y))for(const w of c.words){const s=ss.find(t=>t.includes(w));if(s)return{s,why:`${shortN(y.name)}은(는) ${c.name} 종류예요`}}
+ return null;
+}
+function pairWarn(a,b){
+ const out=[];
+ const h1=hit(a,b), h2=hit(b,a);
+ for(const [x,h] of [[a,h1],[b,h2]])if(h)out.push({a:shortN(a.name),b:shortN(b.name),bad:/마십시오|마세요|않도록|금기/.test(h.s),text:h.s,src:shortN(x.name),why:h.why});
+ if(!out.length){const same=ingr(a).filter(g=>ingr(b).includes(g));
+  if(same.length&&oral(a)&&oral(b))out.push({a:shortN(a.name),b:shortN(b.name),bad:false,text:`두 약에 같은 성분(${same.join(", ")})이 들어 있어요. 같이 먹으면 너무 많이 먹게 될 수 있으니 약사와 상의하세요.`,src:"",why:""});}
+ return out.slice(0,1);
+}
+async function mixFor(info,others){
+ if(!info||info.web||!info.intrc&&!ingr(info).length&&!cats(info).length)return[];
+ const ws=[];
+ for(const m of others){const e=limit(m).end;if(e&&e<today())continue;const d=await drugFor(m);if(d)ws.push(...pairWarn(info,d))}
+ return ws;
+}
+async function mixAll(){
+ const ds=[];for(const m of meds){const e=limit(m).end;if(e&&e<today())continue;const d=await drugFor(m);if(d)ds.push(d)}
+ const ws=[];for(let i=0;i<ds.length;i++)for(let j=i+1;j<ds.length;j++)ws.push(...pairWarn(ds[i],ds[j]));
+ return ws;
+}
+function mixHtml(ws){
+ if(!ws.length)return"";
+ const bad=ws.some(w=>w.bad);
+ return`<div class="alert ${bad?"":"w"}" style="margin:0"><b>⚠ ${bad?"같이 먹으면 안 되는 약이 있어요":"같이 먹을 때 약사와 상의하세요"}</b>
+  ${ws.slice(0,3).map(w=>`<p style="margin:8px 0 0"><b>${esc(w.a)} + ${esc(w.b)}</b><br>${w.src?`${esc(w.src)} 설명서: "${esc(w.text)}"`:esc(w.text)}${w.why?`<br><small>${esc(w.why)}</small>`:""}</p>`).join("")}
+  ${ws.length>3?`<p style="margin:8px 0 0">외 ${ws.length-3}개</p>`:""}</div>`;
+}
+let mixSeq=0;
+async function mixAllRender(){
+ const my=++mixSeq; const ws=await mixAll(); if(my!==mixSeq||!$("mixAll"))return;
+ $("mixAll").innerHTML=ws.length?`<div style="margin-bottom:16px">${mixHtml(ws)}</div>`:"";
+}
+
 /* ---------- 먹을 시간 알림 ---------- */
 let doseId=null;
 function openDose(id){
@@ -950,7 +1016,7 @@ const formOf=d=>{const s=(d.form||"")+" "+(d.name||"");const f=FORMS.find(f=>f.r
  if(!f)return{type:"etc",how:"폐의약품 수거함에 넣거나 약국에 물어보세요."};
  return{type:f.type==="eye"&&f.one.test(s)?"eye1":f.type,how:f.how}};
 const norm=s=>String(s||"").toLowerCase().replace(/[\s()\[\]·.,\-_/]/g,"");
-let DRUGS=null, DMETA={};
+let DRUGS=null, DMETA={}, drugsP=null;
 const SEC=[["efcy","이런 증상에 써요"],["warn","꼭 알아야 할 경고"],["atpn","주의사항"],["intrc","같이 먹으면 안 되는 것"],["se","부작용"]];
 
 async function loadDrugs(){
@@ -1118,7 +1184,7 @@ function saveIcs(xs,name){
 }
 $("cList").addEventListener("click",e=>{const b=e.target.closest("[data-ics]");if(!b)return;const x=ends().find(x=>x.m.id===b.dataset.ics);if(x)saveIcs([x],"약-버리는-날.ics")});
 
-loadDrugs();
+drugsP=loadDrugs();
 $("fOpen").value=ymd(new Date());
 
 /* ---------- 등록 폼: 상표명으로 약 정보 찾기 ---------- */
@@ -1195,7 +1261,7 @@ function registerInfo(info){
  const f=formOf(info), t=f.type, days=typeOf(t).days, term=termMonths(info.validTerm), td=ymd(new Date());
  const m={id:"m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:info.name,type:t,days,exp:"",opened:days?td:"",
   ...(term?{term,estFrom:td}:{}),dose:[info.once,info.perDay].filter(Boolean).join(", "),how:[info.when,info.avoid?.length&&("같이 먹으면 안 돼요: "+info.avoid.join(", ")),info.validTerm&&("허가 사용기간: "+info.validTerm)].filter(Boolean).join("\n"),
-  who:"",times:[],taken:{},created:Date.now()};
+  who:"",times:[],taken:{},created:Date.now(),...(!info.web&&info.id?{seq:String(info.id)}:{})};
  pending={m,info}; showPreview();
  if(cur!=="add")tab("add");
 }
@@ -1203,12 +1269,14 @@ function registerInfo(info){
 let pending=null;
 function showPreview(){
  const {m,info}=pending, {end,why}=limit(m);
+ const pm=m; setTimeout(async()=>{const ws=await mixFor(info,meds.filter(x=>x.id!==pm.id));if(pending?.m===pm&&$("qMix"))$("qMix").innerHTML=mixHtml(ws)},0);
  $("qOut").innerHTML=`<div class="card done pre">
   <span class="ok" style="color:var(--main)">이 약이 맞나요?</span>
   <h3>${esc(m.name)}</h3><span class="kind" style="justify-self:start">${esc(typeOf(m.type).name)}</span>
   ${end?`<div><span class="hint" style="margin:0">버리는 날</span><div class="big">${fmt(ymd(end))}</div><span class="hint" style="margin:0">${esc(why.replace("개봉 후","오늘 뜯었다고 보고"))}</span></div>`
    :`<div><label for="qPExp" style="font-size:15px">사용기간 정보가 없어요. 포장에 적힌 날짜를 넣으면 달력에 들어가요. (안 넣어도 등록돼요)</label><input id="qPExp" type="date"></div>`}
   ${info&&(info.use||info.once||info.efcy)?`<details><summary>복용법·주의사항 보기</summary><div class="drug" style="gap:12px;margin:10px 0 0">${infoBody(info)}</div></details>`:""}
+  <div id="qMix"></div>
   <button type="button" class="pri" id="qReg">등록하기</button>
   <button type="button" class="ghost" id="qRe">다른 약 찾기</button>
  </div>`;

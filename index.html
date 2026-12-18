@@ -626,12 +626,12 @@ async function connect(){
  });
 }
 /* ---------- 휴대폰 알림 (웹 푸시) ---------- */
-const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent), standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1), standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
 function pushUI(){
  const box=$("pushBox"), msg=$("pushMsg"), btn=$("pushOn");
  if(!me){box.hidden=true;return}
  box.hidden=false; btn.hidden=false;
- if(isIOS&&!standalone){msg.textContent="아이폰은 사파리에서 공유 버튼 → '홈 화면에 추가'를 한 뒤, 홈 화면의 앱으로 열어야 알림을 켤 수 있어요.";btn.hidden=true;return}
+ if(isIOS&&!standalone){msg.textContent="아이폰·아이패드는 사파리에서 공유 버튼(□↑) → '홈 화면에 추가'를 한 뒤, 홈 화면에 생긴 아이콘으로 열어야 알림을 켤 수 있어요.";btn.hidden=true;return}
  if(!("Notification" in window)||!("serviceWorker" in navigator)||!firebase.messaging?.isSupported?.()){msg.textContent="이 브라우저는 알림을 지원하지 않아요. 크롬이나 사파리로 열어 주세요.";btn.hidden=true;return}
  if(Notification.permission==="denied"){msg.textContent="알림이 막혀 있어요. 브라우저 설정에서 이 사이트 알림을 허용해 주세요.";btn.hidden=true;return}
  let on=false;try{on=localStorage.getItem("medbox-push")===me.uid}catch(e){}

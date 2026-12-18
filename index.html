@@ -256,6 +256,35 @@ button.pri{box-shadow:0 6px 16px #2f6bff33}
 @media(max-width:640px){.hero{grid-template-columns:1fr;padding:22px 18px}.hero svg{order:-1;max-height:180px}}
 .dday{border-radius:14px}
 .kind{background:var(--soft)!important;color:var(--main)!important}
+
+/* ===== 움직임 ===== */
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes pop{0%,60%{transform:scale(0)}80%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+main section:not([hidden])>*{animation:up .5s cubic-bezier(.2,.8,.2,1) both}
+main section:not([hidden])>*:nth-child(2){animation-delay:.06s}
+main section:not([hidden])>*:nth-child(3){animation-delay:.12s}
+main section:not([hidden])>*:nth-child(4){animation-delay:.18s}
+main section:not([hidden])>*:nth-child(n+5){animation-delay:.24s}
+.hero h2{animation:up .6s .1s both}.hero p{animation:up .6s .2s both}.hero .acts{animation:up .6s .3s both}
+.m-bottle{animation:bob 3.2s ease-in-out infinite}
+.m-pill{animation:bob 2.6s .4s ease-in-out infinite}
+.m-chip{animation:bob 3.6s .8s ease-in-out infinite}
+.m-leaf{transform-box:fill-box;transform-origin:50% 100%;animation:sway 4s ease-in-out infinite}
+.m-check{transform-box:fill-box;transform-origin:center;animation:pop .9s .4s both}
+.m-hand{transform-box:view-box;transform-origin:300px 60px;animation:spin 6s linear infinite}
+.drug,.ev,.done{animation:up .45s both}
+.list>*:nth-child(2),#sOut>*:nth-child(2){animation-delay:.05s}.list>*:nth-child(3),#sOut>*:nth-child(3){animation-delay:.1s}.list>*:nth-child(n+4),#sOut>*:nth-child(n+4){animation-delay:.15s}
+button,.day,.card,.ext a{transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease,color .18s ease}
+@media(hover:hover){button:hover{transform:translateY(-2px)}button.pri:hover{box-shadow:0 10px 22px #2f6bff44}
+ .med:hover,.drug:hover,.ev:hover{transform:translateY(-3px);box-shadow:0 14px 30px #2f6bff1f}.day:hover{transform:scale(1.05)}}
+button:active{transform:scale(.97)}
+.tabs button{transition:color .2s,border-color .2s}
+.toast{transition:opacity .25s,transform .25s;transform:translate(-50%,12px)}.toast.on{transform:translate(-50%,0)}
+dialog[open]{animation:up .3s both}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -287,16 +316,16 @@ button.pri{box-shadow:0 6px 16px #2f6bff33}
     <g fill="var(--soft)"><rect x="88" y="86" width="26" height="22" rx="5"/><rect x="122" y="86" width="26" height="22" rx="5"/><rect x="156" y="86" width="26" height="22" rx="5"/><rect x="190" y="86" width="26" height="22" rx="5"/><rect x="224" y="86" width="26" height="22" rx="5"/>
      <rect x="88" y="116" width="26" height="22" rx="5"/><rect x="122" y="116" width="26" height="22" rx="5"/><rect x="190" y="116" width="26" height="22" rx="5"/><rect x="224" y="116" width="26" height="22" rx="5"/>
      <rect x="88" y="146" width="26" height="22" rx="5"/><rect x="122" y="146" width="26" height="22" rx="5"/><rect x="156" y="146" width="26" height="22" rx="5"/><rect x="190" y="146" width="26" height="22" rx="5"/></g>
-    <rect x="156" y="116" width="26" height="22" rx="5" fill="var(--main)"/><path d="M162 127l5 5 9-10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect x="22" y="70" width="70" height="26" rx="13" fill="var(--card)" stroke="var(--line)" stroke-width="2"/><circle cx="38" cy="83" r="6" fill="var(--main)"/><rect x="50" y="80" width="32" height="6" rx="3" fill="var(--line)"/>
-    <rect x="258" y="150" width="58" height="80" rx="10" fill="var(--main)"/><rect x="252" y="134" width="70" height="22" rx="6" fill="var(--navy)"/>
-    <rect x="266" y="172" width="42" height="34" rx="5" fill="#fff"/><path d="M287 179v20M277 189h20" stroke="var(--main)" stroke-width="5" stroke-linecap="round"/>
-    <g transform="rotate(-30 130 222)"><rect x="104" y="212" width="52" height="20" rx="10" fill="var(--main)"/><rect x="130" y="212" width="26" height="20" rx="10" fill="var(--teal)" opacity=".45"/><rect x="128" y="212" width="6" height="20" fill="var(--main)"/></g>
+    <g class="m-check"><rect x="156" y="116" width="26" height="22" rx="5" fill="var(--main)"/><path d="M162 127l5 5 9-10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g class="m-chip"><rect x="22" y="70" width="70" height="26" rx="13" fill="var(--card)" stroke="var(--line)" stroke-width="2"/><circle cx="38" cy="83" r="6" fill="var(--main)"/><rect x="50" y="80" width="32" height="6" rx="3" fill="var(--line)"/></g>
+    <g class="m-bottle"><rect x="258" y="150" width="58" height="80" rx="10" fill="var(--main)"/><rect x="252" y="134" width="70" height="22" rx="6" fill="var(--navy)"/>
+    <rect x="266" y="172" width="42" height="34" rx="5" fill="#fff"/><path d="M287 179v20M277 189h20" stroke="var(--main)" stroke-width="5" stroke-linecap="round"/></g>
+    <g class="m-pill"><g transform="rotate(-30 130 222)"><rect x="104" y="212" width="52" height="20" rx="10" fill="var(--main)"/><rect x="130" y="212" width="26" height="20" rx="10" fill="var(--teal)" opacity=".45"/><rect x="128" y="212" width="6" height="20" fill="var(--main)"/></g></g>
     <circle cx="178" cy="226" r="10" fill="#fff" stroke="var(--main)" stroke-width="3"/><path d="M171 226h14" stroke="var(--main)" stroke-width="2.5"/>
     <path d="M40 232c0-30 4-52 16-70" stroke="var(--navy)" stroke-width="3" fill="none"/>
-    <path d="M56 162c-18-4-28 6-30 18 14 2 26-4 30-18z M48 190c16-12 30-10 36 0-12 8-26 8-36 0z M44 210c-16-6-26 2-30 12 14 4 24 0 30-12z M58 150c4-18 16-24 26-22-2 14-12 22-26 22z" fill="var(--main)"/>
+    <path class="m-leaf" d="M56 162c-18-4-28 6-30 18 14 2 26-4 30-18z M48 190c16-12 30-10 36 0-12 8-26 8-36 0z M44 210c-16-6-26 2-30 12 14 4 24 0 30-12z M58 150c4-18 16-24 26-22-2 14-12 22-26 22z" fill="var(--main)"/>
     <rect x="28" y="222" width="28" height="22" rx="4" fill="var(--navy)"/>
-    <circle cx="300" cy="60" r="20" fill="var(--soft)"/><path d="M300 48v12l8 6" stroke="var(--main)" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <g class="m-clock"><circle cx="300" cy="60" r="20" fill="var(--soft)"/><path class="m-hand" d="M300 48v12l8 6" stroke="var(--main)" stroke-width="4" fill="none" stroke-linecap="round"/></g>
    </svg>
   </div>
   <div id="alerts"></div>

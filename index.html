@@ -226,6 +226,11 @@ footer{padding:20px 16px 30px;color:var(--mute);font-size:14px;line-height:1.6}
 footer p{max-width:960px;margin:0 auto 6px}
 dialog{border:0;border-radius:22px;padding:22px;background:var(--card);color:var(--ink);max-width:min(92vw,400px)}
 dialog::backdrop{background:#0007}
+.trow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px dashed var(--line);margin:0;font-weight:500}
+.trow input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--main);flex:none}
+.trow span{flex:1}
+.trow input[type=time]{width:auto;min-width:120px}
+.med .times{margin:0;color:var(--main);font-weight:700}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .25s}
 .toast.on{opacity:1}
 @media(max-width:600px){table{font-size:14px}.title{font-size:25px}.brand h1{font-size:20px}}
@@ -347,7 +352,7 @@ dialog[open]{animation:up .3s both}
   </div>
   <div class="evs" id="cList"></div>
   <div class="card push" id="pushBox" hidden>
-   <div><b>버릴 날 알림 받기</b><span id="pushMsg">버릴 날 하루 전과 당일 아침 9시에 이 휴대폰으로 알려 줘요.</span></div>
+   <div><b>알림 받기</b><span id="pushMsg">버릴 날과 약 먹을 시간을 이 기기로 알려 줘요.</span></div>
    <button type="button" class="pri" id="pushOn">알림 켜기</button>
   </div>
   <div id="cPhone" style="margin-top:12px">
@@ -355,6 +360,11 @@ dialog[open]{animation:up .3s both}
   </div>
  </section>
 
+ <section id="t-today" hidden style="margin-top:12px">
+  <h2 class="title" style="font-size:24px">오늘 먹을 약</h2>
+  <p class="sub" id="todayDate"></p>
+  <div class="today" id="today"></div>
+ </section>
  <section id="t-list" style="margin-top:12px">
   <h2 class="title" style="font-size:24px">내 약 <small style="font:400 15px 'Noto Sans KR',sans-serif;color:var(--mute)">버릴 날이 가까운 순서</small></h2>
   <div class="sum" id="sum" hidden></div>
@@ -411,11 +421,6 @@ dialog[open]{animation:up .3s both}
   </details>
  </section>
 
- <section id="t-today" hidden>
-  <h2 class="title">오늘 먹을 약</h2>
-  <p class="sub" id="todayDate"></p>
-  <div class="today" id="today"></div>
- </section>
 
  <section id="t-dose" hidden>
   <h2 class="title">복용량 찾기</h2>
@@ -480,6 +485,14 @@ dialog[open]{animation:up .3s both}
 </footer>
 
 <dialog id="dlg"><p id="dlgMsg" style="margin-top:0;font-size:18px"></p><div class="acts" style="justify-content:flex-end"><button id="dlgNo">취소</button><button id="dlgYes" class="pri">삭제</button></div></dialog>
+<dialog id="doseDlg">
+ <h2 style="font-size:22px;margin-bottom:4px" id="dTitle">먹을 시간 알림</h2>
+ <p class="hint" style="margin:0 0 6px">고른 시간에 알림이 와요. 먼저 "먹었어요"를 체크하면 그 시간 알림은 안 와요.</p>
+ <div id="dRows"></div>
+ <label for="dUntil" style="margin-top:12px">언제까지 먹나요? (선택)</label><input id="dUntil" type="date">
+ <div class="hint">비워 두면 버리는 날까지 매일 알려 줘요.</div>
+ <div class="acts" style="justify-content:flex-end;margin-top:14px"><button type="button" id="dNo">취소</button><button type="button" class="pri" id="dYes">저장</button></div>
+</dialog>
 <dialog id="auth">
  <h2 style="font-size:24px;margin-bottom:6px" id="aTitle">로그인</h2>
  <p class="hint" style="margin:0 0 14px" id="aSub">로그인하면 어느 기기에서나 내 약을 볼 수 있어요.</p>
@@ -550,6 +563,8 @@ const DOSE_DATA = [
   ]}
 ];
 const SLOTS = [{id:"morning",name:"아침",h:8},{id:"lunch",name:"점심",h:12},{id:"dinner",name:"저녁",h:18},{id:"bed",name:"자기 전",h:22}];
+const slotAt=(m,s)=>m.at?.[s.id]||String(s.h).padStart(2,"0")+":00";
+const hm=t=>{const[h,mi]=t.split(":").map(Number);return`${h<12?"오전":"오후"} ${h%12||12}시${mi?` ${mi}분`:""}`};
 /* ====================================== */
 
 // 위쪽 탭 (아이콘은 선 그림)
@@ -635,8 +650,8 @@ function pushUI(){
  if(!("Notification" in window)||!("serviceWorker" in navigator)||!firebase.messaging?.isSupported?.()){msg.textContent="이 브라우저는 알림을 지원하지 않아요. 크롬이나 사파리로 열어 주세요.";btn.hidden=true;return}
  if(Notification.permission==="denied"){msg.textContent="알림이 막혀 있어요. 브라우저 설정에서 이 사이트 알림을 허용해 주세요.";btn.hidden=true;return}
  let on=false;try{on=localStorage.getItem("medbox-push")===me.uid}catch(e){}
- if(on&&Notification.permission==="granted"){msg.textContent="알림이 켜져 있어요. 버릴 날 하루 전과 당일 아침 9시에 알려 줘요.";btn.textContent="다시 연결";}
- else{msg.textContent="버릴 날 하루 전과 당일 아침 9시에 이 휴대폰으로 알려 줘요.";btn.textContent="알림 켜기"}
+ if(on&&Notification.permission==="granted"){msg.textContent="알림이 켜져 있어요. 버릴 날(아침 9시)과 정해 둔 먹을 시간에 알려 줘요.";btn.textContent="다시 연결";}
+ else{msg.textContent="버릴 날과 약 먹을 시간을 이 기기로 알려 줘요.";btn.textContent="알림 켜기"}
 }
 $("pushOn").addEventListener("click",async()=>{
  const btn=$("pushOn"); if(!VAPID_KEY){toast("아직 알림 준비 중이에요");return}
@@ -711,13 +726,14 @@ function render(){
   +(soon.length?`<div class="alert w"><b>일주일 안에 기한이 끝나요.</b> ${soon.map(x=>esc(x.m.name)).join(", ")}</div>`:"");
  $("list").innerHTML=L.length?L.map(({m,end,left,why})=>{
   const[c,b,label]=state(left);
-  const times=(m.times||[]).map(s=>SLOTS.find(x=>x.id===s)?.name).filter(Boolean).join(", ");
+  const times=SLOTS.filter(s=>(m.times||[]).includes(s.id)).map(s=>`${s.name} ${hm(slotAt(m,s))}`).join(", ");
   return`<article class="card med" style="--st:var(${c});--stb:var(${b})">
    <div class="head"><div class="dday">${label}</div>
     <div><h3>${esc(m.name)}</h3><span class="kind">${esc(typeOf(m.type).name)}</span></div></div>
    <div class="until"><span>버리는 날</span><b>${end?fmt(ymd(end)):"날짜 없음"}</b></div>
    <p class="bin"${left!==null&&left<0?' style="color:var(--bad);font-weight:700"':""}><em>버릴 때</em> ${esc(disposeOf(m.type))}</p>
-   <div class="acts">${m.opened||!Number(m.days)?"":`<button class="pri" data-open="${esc(m.id)}">오늘 뜯었어요</button>`}<button data-edit="${esc(m.id)}">수정</button><button class="ghost" data-del="${esc(m.id)}">삭제</button></div>
+   ${times?`<p class="times">⏰ ${esc(times)}</p>`:""}
+   <div class="acts">${m.opened||!Number(m.days)?"":`<button class="pri" data-open="${esc(m.id)}">오늘 뜯었어요</button>`}<button data-dose="${esc(m.id)}">⏰ ${times?"시간 바꾸기":"먹을 시간"}</button><button data-edit="${esc(m.id)}">수정</button><button class="ghost" data-del="${esc(m.id)}">삭제</button></div>
   </article>`}).join(""):`<div class="card empty" style="grid-column:1/-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="3" width="10" height="18" rx="5"/><path d="M7 12h10"/></svg><p style="font-size:18px;margin:0 0 14px">아직 등록된 약이 없어요.</p><button class="pri" data-go="add">첫 약 등록하기</button></div>`;
  renderToday();
  renderCal();
@@ -728,9 +744,11 @@ function renderToday(){
  $("todayDate").textContent=`${now.getMonth()+1}월 ${now.getDate()}일 · 먹은 약을 누르면 체크돼요.`;
  const curS=[...SLOTS].reverse().find(s=>h>=s.h-2)||SLOTS[0];
  const any=meds.some(m=>(m.times||[]).length);
+ $("t-today").hidden=!(cur==="cal"&&any);
  $("today").innerHTML=any?SLOTS.map(s=>{
-  const ms=meds.filter(m=>(m.times||[]).includes(s.id));
-  return`<div class="card slot ${s.id===curS.id?"now":""}"><h3>${s.name}<small>${s.id===curS.id?"지금":s.h+"시쯤"}</small></h3>
+  const ms=meds.filter(m=>(m.times||[]).includes(s.id)&&!(m.doseUntil&&m.doseUntil<key));
+  if(!ms.length)return"";
+  return`<div class="card slot ${s.id===curS.id?"now":""}"><h3>${s.name}<small>${s.id===curS.id?"지금 · ":""}${hm(slotAt(ms[0],s))}</small></h3>
    ${ms.length?ms.map(m=>{const done=(m.taken?.[key]||[]).includes(s.id);
     return`<label class="chk ${done?"done":""}"><input type="checkbox" data-take="${esc(m.id)}" data-slot="${s.id}" ${done?"checked":""}><span>${esc(m.name)}${m.dose?` · ${esc(m.dose)}`:""}</span></label>`}).join(""):`<p class="none">먹을 약 없음</p>`}
   </div>`}).join(""):`<div class="card empty" style="grid-column:1/-1"><p style="margin:0 0 14px">먹는 시간을 정한 약이 없어요.<br>약을 등록할 때 먹는 시간을 골라주세요.</p><button class="pri" data-go="add">약 등록하러 가기</button></div>`;
@@ -745,6 +763,7 @@ function tab(t){
  document.querySelector(`#tabs [data-t="${t}"]`)?.scrollIntoView({inline:"nearest",block:"nearest"});
  if(t==="find"&&typeof search==="function")try{search()}catch(e){}
  if(t==="add")calc();
+ if(t==="cal")renderToday();
  scrollTo(0,0);
 }
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)tab(b.dataset.t)});
@@ -800,7 +819,7 @@ $("form").addEventListener("submit",e=>{
   exp:$("fExp").value, opened:$("fOpen").value, dose:$("fDose").value.trim(), how:$("fHow").value.trim(),
   who:r?`만 ${r.age[0]}세~ · ${r.kg[0]}kg~ 기준`:(old?.who||""),
   times:SLOTS.filter(s=>$("fT-"+s.id).checked).map(s=>s.id),
-  taken:old?.taken||{}, created:old?.created||Date.now(), ...(old?.term?{term:old.term,estFrom:old.estFrom}:{})
+  taken:old?.taken||{}, created:old?.created||Date.now(), ...(old?.term?{term:old.term,estFrom:old.estFrom}:{}), ...(old?.at?{at:old.at}:{}), ...(old?.doseUntil?{doseUntil:old.doseUntil}:{})
  };
  const tmh=termMonths(($("fHow").value.match(/허가 사용기간:[^\n]*/)||[""])[0]);
  if(!m.term&&tmh){m.term=tmh;m.estFrom=m.opened||ymd(new Date())}
@@ -825,6 +844,7 @@ document.addEventListener("click",e=>{
  const t=e.target.closest("button"); if(!t||t.closest("#tabs"))return;
  if(t.dataset.go)tab(t.dataset.go);
  if(t.dataset.edit)editMed(t.dataset.edit);
+ if(t.dataset.dose)openDose(t.dataset.dose);
  if(t.dataset.open){const m=meds.find(x=>x.id===t.dataset.open);if(m){put({...m,opened:ymd(new Date())});toast("오늘을 개봉일로 저장했어요")}}
  if(t.dataset.del){const m=meds.find(x=>x.id===t.dataset.del);if(!m)return;pendingDel=m.id;$("dlgMsg").textContent=`${m.name}을(를) 목록에서 지울까요?`;$("dlg").showModal()}
 });
@@ -840,6 +860,29 @@ $("today").addEventListener("change",e=>{
  Object.entries(m.taken||{}).forEach(([k,v])=>{if(k>=ck)taken[k]=[...v]});
  const set=new Set(taken[key]||[]); c.checked?set.add(c.dataset.slot):set.delete(c.dataset.slot); taken[key]=[...set];
  put({...m,taken});
+});
+
+/* ---------- 먹을 시간 알림 ---------- */
+let doseId=null;
+function openDose(id){
+ const m=meds.find(x=>x.id===id); if(!m)return; doseId=id;
+ $("dTitle").textContent=`${m.name.replace(/\(.*?\)/g,"").trim()} 먹을 시간`;
+ $("dRows").innerHTML=SLOTS.map(s=>`<label class="trow"><input type="checkbox" id="dT-${s.id}" ${(m.times||[]).includes(s.id)?"checked":""}><span>${s.name}</span><input type="time" id="dA-${s.id}" value="${slotAt(m,s)}" aria-label="${s.name} 시간"></label>`).join("");
+ $("dUntil").value=m.doseUntil||""; $("dUntil").min=ymd(new Date());
+ $("doseDlg").showModal();
+}
+$("dRows").addEventListener("input",e=>{const id=e.target.id;if(id.startsWith("dA-"))$("dT-"+id.slice(3)).checked=true});
+$("dNo").addEventListener("click",()=>$("doseDlg").close());
+$("dYes").addEventListener("click",()=>{
+ const m=meds.find(x=>x.id===doseId); $("doseDlg").close(); if(!m)return;
+ const times=SLOTS.filter(s=>$("dT-"+s.id).checked).map(s=>s.id), at={};
+ SLOTS.forEach(s=>{const v=$("dA-"+s.id).value;if(v&&v!==String(s.h).padStart(2,"0")+":00")at[s.id]=v});
+ const n={...m,times,at}; const u=$("dUntil").value; if(u)n.doseUntil=u; else delete n.doseUntil;
+ put(n);
+ if(!times.length)toast("먹을 시간 알림을 껐어요");
+ else if(!me)toast("저장했어요. 알림은 로그인해야 받을 수 있어요.");
+ else if(!(typeof Notification!=="undefined"&&Notification.permission==="granted"))toast("저장했어요. 달력 아래 '알림 켜기'를 눌러야 알림이 와요.");
+ else toast("저장했어요. 그 시간에 알려 줄게요!");
 });
 
 /* ---------- 복용량 찾기 ---------- */
@@ -1164,7 +1207,7 @@ function showDone(m,info){
   ${end?`<div><span class="hint" style="margin:0">버리는 날</span><div class="big">${fmt(ymd(end))}</div><span class="hint" style="margin:0">${esc(why.replace("개봉 후","오늘 뜯었다고 보고"))}</span></div>`
    :`<div><label for="qExp" style="font-size:15px">사용기간을 못 찾았어요. 포장에 적힌 날짜를 넣으면 달력에 들어가요.</label><div class="openrow"><input id="qExp" type="date"><button type="button" class="pri" id="qExpSave">넣기</button></div></div>`}
   ${info&&(info.use||info.once||info.efcy)?`<details><summary>복용법·주의사항 보기</summary><div class="drug" style="gap:12px;margin:10px 0 0">${infoBody(info)}</div></details>`:""}
-  <div class="acts">${end?`<button type="button" class="pri" id="qCal">달력에서 보기</button>`:""}<button type="button" id="qUndo">취소</button></div>
+  <div class="acts">${end?`<button type="button" class="pri" id="qCal">달력에서 보기</button>`:""}<button type="button" data-dose="${esc(m.id)}">⏰ 먹을 시간 알림</button><button type="button" id="qUndo">취소</button></div>
  </div>`;
 }
 $("qOut").addEventListener("click",e=>{

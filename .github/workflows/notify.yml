@@ -1,8 +1,11 @@
-name: 약 버릴 날 알림
+name: 약 알림 (먹을 시간 · 버릴 날)
 on:
   schedule:
-    - cron: "0 0 * * *"   # 매일 한국 시간 오전 9시 (UTC 0시)
+    - cron: "*/10 * * * *"   # 10분마다 확인 (먹을 시간 알림 + 아침 9시 이후 버릴 날 알림)
   workflow_dispatch:       # Actions 탭에서 직접 실행해 볼 수 있어요
+concurrency:
+  group: notify
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
@@ -16,6 +19,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - uses: actions/cache@v4
+        with:
+          path: notify/node_modules
+          key: nm-${{ hashFiles('notify/package.json') }}
       - run: npm install --no-audit --no-fund
       - run: node send.mjs
         env:

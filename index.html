@@ -934,9 +934,7 @@ async function mixAll(){
 function mixHtml(ws){
  if(!ws.length)return"";
  const bad=ws.some(w=>w.bad);
- return`<div class="alert ${bad?"":"w"}" style="margin:0"><b>⚠ ${bad?"같이 먹으면 안 되는 약이 있어요":"같이 먹을 때 약사와 상의하세요"}</b>
-  ${ws.slice(0,3).map(w=>`<p style="margin:8px 0 0"><b>${esc(w.a)} + ${esc(w.b)}</b><br>${w.src?`${esc(w.src)} 설명서: "${esc(w.text)}"`:esc(w.text)}${w.why?`<br><small>${esc(w.why)}</small>`:""}</p>`).join("")}
-  ${ws.length>3?`<p style="margin:8px 0 0">외 ${ws.length-3}개</p>`:""}</div>`;
+ return`<div class="alert ${bad?"":"w"}" style="margin:0">${ws.slice(0,4).map(w=>`<div>⚠ <b>${esc(w.a)} + ${esc(w.b)}</b> · ${w.bad?"같이 먹으면 안 돼요":"같이 먹기 전에 약사와 상의하세요"}</div>`).join("")}</div>`;
 }
 let mixSeq=0;
 async function mixAllRender(){

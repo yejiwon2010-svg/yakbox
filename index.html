@@ -109,7 +109,7 @@ textarea{min-height:80px;resize:vertical}
 .slot.now h3 small{color:var(--main);font-weight:700}
 .chk{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px dashed var(--line);font-weight:500;margin:0;cursor:pointer}
 .chk input{width:24px;height:24px;min-height:0;accent-color:var(--ok);flex:none}
-.chk.done span{text-decoration:line-through;color:var(--mute)}
+.chk.taken span{text-decoration:line-through;color:var(--mute)}
 .none{color:var(--mute);font-size:15px;margin:4px 0 0}
 
 /* 복용량 */
@@ -756,7 +756,7 @@ function renderToday(){
    const ms=meds.filter(m=>on(m,k)&&m.times.includes(s.id)); if(!ms.length)return"";
    return`<div class="card slot ${isToday&&s.id===curS.id?"now":""}"><h3>${s.name}<small>${isToday&&s.id===curS.id?"지금 · ":""}${hm(slotAt(ms[0],s))}</small></h3>
     ${ms.map(m=>{const done=(m.taken?.[k]||[]).includes(s.id), nm=`${esc(m.name)}${m.dose?` · ${esc(m.dose)}`:""}`;
-     return isToday?`<label class="chk ${done?"done":""}"><input type="checkbox" data-take="${esc(m.id)}" data-slot="${s.id}" ${done?"checked":""}><span>${nm}</span></label>`
+     return isToday?`<label class="chk ${done?"taken":""}"><input type="checkbox" data-take="${esc(m.id)}" data-slot="${s.id}" ${done?"checked":""}><span>${nm}</span></label>`
       :`<p class="chk" style="cursor:default">💊 <span>${nm}</span></p>`}).join("")}
    </div>`}).join("");
   return html||`<div class="card empty" style="grid-column:1/-1"><p style="margin:0">${isToday?"오늘":"내일"} 먹을 약이 없어요.${isToday&&!meds.some(m=>(m.times||[]).length)?"<br>아래에서 약마다 ⏰ 시간을 정해 주세요.":""}</p></div>`;

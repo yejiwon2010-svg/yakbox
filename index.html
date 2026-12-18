@@ -1058,7 +1058,7 @@ function evCard({m,end,left}){
  const [c,b,label]=state(left);
  return`<article class="card ev" style="--st:var(${c});--stb:var(${b})"><div class="dday">${label}</div>
   <h3>${esc(m.name)}</h3><p>${fmt(ymd(end))} · ${esc(disposeOf(m.type))}</p>
-  <div class="acts"><button type="button" class="ghost" data-edit="${esc(m.id)}">수정</button></div></article>`;
+  <div class="acts"><button type="button" data-dose="${esc(m.id)}">⏰ ${(m.times||[]).length?"먹을 시간 바꾸기":"먹을 시간 알림"}</button><button type="button" class="ghost" data-edit="${esc(m.id)}">수정</button></div></article>`;
 }
 function renderCal(){
  const first=new Date(calY,calM,1), n=new Date(calY,calM+1,0).getDate(), tk=ymd(new Date());
